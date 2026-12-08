@@ -34,12 +34,43 @@
     button, input { font: inherit; }
     button { color: inherit; }
     .shell { width: min(1020px, calc(100% - 32px)); margin-inline: auto; }
-    .hero { padding: 62px 0 35px; }
-    h1 { margin: 0 0 15px; font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 44px; align-items: center; padding: 56px 0 35px; }
+    h1 { margin: 0 0 15px; font-size: clamp(2.5rem, 5.4vw, 4.6rem); line-height: .99; letter-spacing: -.055em; }
     h1 span { color: var(--green); }
     .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: clamp(.98rem, 2vw, 1.12rem); }
     .stats { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
     .stat { padding: 8px 12px; border: 1px solid rgba(23,107,75,.14); border-radius: 999px; background: rgba(255,255,255,.68); color: var(--green-dark); font-size: .82rem; font-weight: 800; }
+    .calendar-card { padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+    .streaks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .streak { padding: 8px 10px; border-radius: 12px; background: #f3f6f4; }
+    .streak-label { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .7rem; font-weight: 750; }
+    .streak-value { font-size: 1.45rem; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+    .streak-value small { margin-left: 2px; font-size: .72rem; font-weight: 750; }
+    .streak.on { background: #fff1e8; }
+    .streak.on .streak-label, .streak.on .streak-value { color: #c9541f; }
+    .streak.off { background: #f1f2f1; }
+    .streak.off .streak-value { color: #7d8781; }
+    .streak-note { min-height: 1.4em; margin: 9px 2px 12px; color: var(--ink); font-size: .8rem; font-weight: 650; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .cal-month { margin: 0; font-size: .95rem; font-weight: 850; }
+    .cal-nav { width: 30px; height: 30px; display: grid; place-items: center; padding: 0 0 2px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+    .cal-nav:disabled { color: #c9d2cd; cursor: default; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-week { margin-bottom: 4px; color: var(--muted); font-size: .66rem; font-weight: 750; text-align: center; }
+    .cal-day { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: #f1f4f2; color: #9aa59f; font-size: .74rem; font-weight: 700; }
+    .cal-day.future { background: transparent; color: #cfd7d2; }
+    .cal-day.l1 { background: #d6ecdf; color: var(--green-dark); }
+    .cal-day.l2 { background: #9bd0b3; color: var(--green-dark); }
+    .cal-day.l3 { background: #3f9a70; color: #fff; }
+    .cal-day.l4 { background: var(--green-dark); color: #fff; }
+    button.cal-day { cursor: pointer; transition: transform .15s ease; }
+    button.cal-day:hover { transform: scale(1.08); }
+    .cal-day.today { box-shadow: inset 0 0 0 2px var(--orange); }
+    .cal-day.selected { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--lime); }
+    .cal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--muted); font-size: .7rem; font-weight: 700; }
+    .cal-legend { display: inline-flex; align-items: center; gap: 3px; }
+    .cal-legend i { width: 10px; height: 10px; border-radius: 3px; }
+    .cal-legend .l1 { background: #d6ecdf; } .cal-legend .l2 { background: #9bd0b3; } .cal-legend .l3 { background: #3f9a70; } .cal-legend .l4 { background: var(--green-dark); }
     .toolbar-wrap { position: sticky; top: 0; z-index: 20; padding: 10px 0 11px; border-block: 1px solid rgba(221,229,224,.78); background: rgba(245,247,246,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     .toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) auto; gap: 9px; }
     .search { position: relative; }
@@ -95,7 +126,8 @@
     .to-top.show { opacity: 1; translate: 0; pointer-events: auto; }
     @media (max-width: 700px) {
       .shell { width: min(100% - 22px, 1020px); }
-      .hero { padding: 42px 0 28px; }
+      .hero { grid-template-columns: 1fr; padding: 42px 0 28px; }
+      .cal-day { aspect-ratio: auto; height: 34px; }
       .toolbar { grid-template-columns: 1fr; }
       .actions { display: grid; grid-template-columns: 1fr 1fr; }
       .shortcut { display: none; }
@@ -108,7 +140,8 @@
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .check, .speak, .to-top { display: none !important; }
+      .toolbar-wrap, .utility, .check, .speak, .to-top, .calendar-card { display: none !important; }
+      .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
       .date-block:first-child { break-before: auto; }
@@ -121,9 +154,23 @@
 </head>
 <body>
   <header class="hero shell">
-    <h1>English Speaking<br><span>Sentence Bank</span></h1>
-    <p class="lead">実際の会話で言いたかった内容を、自然な英語に直して蓄積。読むだけでなく、声に出して次の会話で使える状態にするためのリストです。</p>
-    <div class="stats" id="stats"></div>
+    <div class="hero-text">
+      <h1>English Speaking<br><span>Sentence Bank</span></h1>
+      <p class="lead">実際の会話で言いたかった内容を、自然な英語に直して蓄積。読むだけでなく、声に出して次の会話で使える状態にするためのリストです。</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <section class="calendar-card" aria-label="学習カレンダー">
+      <div class="streaks" id="streaks"></div>
+      <p class="streak-note" id="streakNote"></p>
+      <div class="cal-head">
+        <button type="button" class="cal-nav" id="calPrev" aria-label="前の月">‹</button>
+        <h2 class="cal-month" id="calMonth"></h2>
+        <button type="button" class="cal-nav" id="calNext" aria-label="次の月">›</button>
+      </div>
+      <div class="cal-grid cal-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="cal-grid" id="calendar"></div>
+      <div class="cal-foot"><span id="calSummary"></span><span class="cal-legend" aria-hidden="true">少<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>多</span></div>
+    </section>
   </header>
 
   <div class="toolbar-wrap">
@@ -234,12 +281,102 @@
   function renderFilters() {
     const options = [["all", "すべて"], ...bank.map(day => [day.date, day.date])];
     filters.innerHTML = options.map(([value, label]) => `<button type="button" class="chip ${state.date === value ? "active" : ""}" data-date="${value}">${label}</button>`).join("");
-    filters.querySelectorAll("[data-date]").forEach(button => button.addEventListener("click", () => {
-      state.date = button.dataset.date;
-      renderFilters();
-      render();
+    filters.querySelectorAll("[data-date]").forEach(button => button.addEventListener("click", () => selectDate(button.dataset.date)));
+  }
+
+  function selectDate(date) {
+    state.date = date;
+    renderFilters();
+    renderCalendar();
+    render();
+  }
+
+  // ---------- study calendar & streaks ----------
+  const DAY_MS = 86400000;
+  const toUTC = date => Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10));
+  const fromUTC = time => new Date(time).toISOString().slice(0, 10);
+  const now = new Date();
+  const today = fromUTC(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const thisMonth = today.slice(0, 7);
+  const firstMonth = bank[0].date.slice(0, 7);
+  const countByDate = new Map(bank.map(day => [day.date, day.topics.reduce((sum, topic) => sum + topic.sentences.length, 0)]));
+  const studiedDates = bank.map(day => day.date).filter(date => date <= today);
+  const studied = new Set(studiedDates);
+  let calMonth = thisMonth;
+
+  // Like Duolingo: the streak survives until the end of the day after the last session.
+  function streakInfo() {
+    const doneToday = studied.has(today);
+    const start = toUTC(today) - (doneToday ? 0 : DAY_MS);
+    let streak = 0;
+    while (studied.has(fromUTC(start - streak * DAY_MS))) streak++;
+    let longest = 0, run = 0, previous = null;
+    for (const date of studiedDates) {
+      run = previous && toUTC(date) - toUTC(previous) === DAY_MS ? run + 1 : 1;
+      longest = Math.max(longest, run);
+      previous = date;
+    }
+    const last = studiedDates.at(-1) || null;
+    const missed = last ? Math.max(0, (toUTC(today) - toUTC(last)) / DAY_MS - 1) : 0;
+    const monthDays = studiedDates.filter(date => date.startsWith(thisMonth)).length;
+    return { doneToday, streak, longest, last, missed, monthDays };
+  }
+
+  const flameIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>';
+
+  function renderStreaks() {
+    const info = streakInfo();
+    const tile = (cls, label, value) => `<div class="streak ${cls}"><div class="streak-label">${label}</div><div class="streak-value">${value}<small>日</small></div></div>`;
+    const first = info.streak > 0
+      ? tile("on", `${flameIcon}連続`, info.streak)
+      : tile("off", "サボり中", info.missed);
+    document.getElementById("streaks").innerHTML = first + tile("", "最長記録", info.longest) + tile("", "今月", info.monthDays);
+    const lastLabel = info.last ? new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric" }).format(new Date(info.last + "T00:00:00")) : "";
+    document.getElementById("streakNote").textContent =
+      info.doneToday ? `今日も練習済み。${info.streak}日連続！` :
+      info.streak > 0 ? `今日練習すれば ${info.streak + 1}日連続` :
+      info.last ? `最後の練習は${lastLabel}。今日から再開しよう` : "";
+  }
+
+  function renderCalendar() {
+    const [year, month] = calMonth.split("-").map(Number);
+    const first = Date.UTC(year, month - 1, 1);
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const blanks = Array(new Date(first).getUTCDay()).fill('<span></span>').join("");
+    let sessions = 0, sentences = 0;
+    const cells = Array.from({ length: daysInMonth }, (_, index) => {
+      const date = fromUTC(first + index * DAY_MS);
+      const count = countByDate.get(date) || 0;
+      const classes = ["cal-day"];
+      if (date > today) classes.push("future");
+      if (date === today) classes.push("today");
+      if (!count) return `<span class="${classes.join(" ")}">${index + 1}</span>`;
+      sessions++; sentences += count;
+      classes.push(count >= 30 ? "l4" : count >= 20 ? "l3" : count >= 10 ? "l2" : "l1");
+      if (state.date === date) classes.push("selected");
+      return `<button type="button" class="${classes.join(" ")}" data-cal-date="${date}" title="${date} · ${count}文" aria-label="${date} ${count}文を表示">${index + 1}</button>`;
+    }).join("");
+    document.getElementById("calendar").innerHTML = blanks + cells;
+    document.getElementById("calMonth").textContent = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(first));
+    document.getElementById("calSummary").textContent = `この月: ${sessions}日 · ${sentences}文`;
+    document.getElementById("calPrev").disabled = calMonth <= firstMonth;
+    document.getElementById("calNext").disabled = calMonth >= thisMonth;
+    document.querySelectorAll("[data-cal-date]").forEach(button => button.addEventListener("click", () => {
+      selectDate(button.dataset.calDate);
+      requestAnimationFrame(() => {
+        document.getElementById(`date-${button.dataset.calDate}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        filters.querySelector(".chip.active")?.scrollIntoView({ block: "nearest", inline: "center" });
+      });
     }));
   }
+
+  function shiftMonth(delta) {
+    const [year, month] = calMonth.split("-").map(Number);
+    calMonth = fromUTC(Date.UTC(year, month - 1 + delta, 1)).slice(0, 7);
+    renderCalendar();
+  }
+  document.getElementById("calPrev").addEventListener("click", () => shiftMonth(-1));
+  document.getElementById("calNext").addEventListener("click", () => shiftMonth(1));
 
   function render() {
     const visible = visibleItems();
@@ -315,6 +452,8 @@
   const toTop = document.getElementById("toTop");
   addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > 700), { passive: true });
   toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  renderStreaks();
+  renderCalendar();
   renderFilters();
   render();
   </script>

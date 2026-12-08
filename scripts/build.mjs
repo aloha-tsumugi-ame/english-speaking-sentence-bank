@@ -208,6 +208,8 @@ const requiredFeatures = {
   "習得済みの非表示": 'id="hideDone"',
   "件数表示": 'id="stats"',
   "日本語訳の表示切替": 'id="showJa"',
+  "学習カレンダー": 'id="calendar"',
+  "連続記録": "streakInfo",
 };
 const missing = Object.entries(requiredFeatures).filter(([, marker]) => !html.includes(marker)).map(([name]) => name);
 if (missing.length) {
