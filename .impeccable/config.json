@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "template/sentence-bank.template.html"
+        ],
+        "createdAt": "2026-12-08T14:00:37.919Z",
+        "reason": "Claude triage: .toolbar-wrap is a full-bleed sticky bar; its inner .shell insets content by 16px (11px on mobile)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "English_Speaking_Sentence_Bank.html"
+        ],
+        "createdAt": "2026-12-08T14:00:37.970Z",
+        "reason": "Claude triage: .toolbar-wrap is a full-bleed sticky bar; its inner .shell insets content by 16px (11px on mobile)"
+      }
+    ]
+  }
+}

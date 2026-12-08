@@ -28,20 +28,14 @@
         radial-gradient(circle at 9% 0%, rgba(211,235,123,.28), transparent 31rem),
         radial-gradient(circle at 94% 13%, rgba(23,107,75,.11), transparent 27rem),
         var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      font-family: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
       line-height: 1.65;
     }
     button, input { font: inherit; }
     button { color: inherit; }
     .shell { width: min(1020px, calc(100% - 32px)); margin-inline: auto; }
     .hero { padding: 62px 0 35px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      color: var(--green); font-size: .78rem; font-weight: 850;
-      letter-spacing: .13em; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 27px; height: 3px; border-radius: 2px; background: var(--lime); }
-    h1 { margin: 13px 0 13px; font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
+    h1 { margin: 0 0 15px; font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
     h1 span { color: var(--green); }
     .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: clamp(.98rem, 2vw, 1.12rem); }
     .stats { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
@@ -64,6 +58,7 @@
     .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
     .utility { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 21px 0 0; }
     .result { margin: 0; color: var(--muted); font-size: .87rem; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     .toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .81rem; font-weight: 700; cursor: pointer; }
     .toggle input { accent-color: var(--green); }
     main { padding-bottom: 78px; }
@@ -84,9 +79,12 @@
     .sentence-row.done .sentence { color: #8c9691; }
     .check { width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 1px solid #cbd7d0; border-radius: 9px; background: #fff; color: transparent; cursor: pointer; font-size: .78rem; font-weight: 900; }
     .done .check { border-color: var(--green); background: var(--green); color: #fff; }
-    .sentence-wrap { min-width: 0; }
-    .sentence-number { display: inline-block; min-width: 2.1em; margin-right: 5px; color: var(--green); font-size: .78rem; font-weight: 900; vertical-align: .1em; }
-    .sentence { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
+    .sentence-wrap { min-width: 0; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 5px; align-items: baseline; }
+    .sentence-number { color: var(--green); font-size: .78rem; font-weight: 900; }
+    .sentence { display: block; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
+    .ja { display: block; margin-top: 5px; color: var(--muted); font-size: .84rem; font-weight: 500; line-height: 1.6; }
+    .hide-ja .ja { display: none; }
+    .sentence-row.done .ja { color: #a3ada8; }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -123,7 +121,6 @@
 </head>
 <body>
   <header class="hero shell">
-    <div class="eyebrow">Personal speaking practice</div>
     <h1>English Speaking<br><span>Sentence Bank</span></h1>
     <p class="lead">実際の会話で言いたかった内容を、自然な英語に直して蓄積。読むだけでなく、声に出して次の会話で使える状態にするためのリストです。</p>
     <div class="stats" id="stats"></div>
@@ -134,7 +131,7 @@
       <div class="toolbar">
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-          <input id="search" type="search" placeholder="英文・トピックを検索" autocomplete="off" aria-label="英文を検索">
+          <input id="search" type="search" placeholder="英文・日本語訳・トピックを検索" autocomplete="off" aria-label="英文を検索">
           <span class="shortcut">/</span>
         </label>
         <div class="actions">
@@ -149,7 +146,10 @@
   <main class="shell">
     <div class="utility">
       <p class="result" id="result" aria-live="polite"></p>
-      <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
+      <div class="toggles">
+        <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
+        <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
+      </div>
     </div>
     <div id="content"></div>
     <div class="empty" id="empty"><strong>一致する英文がありません</strong>検索語や日付を変えてみてください。</div>
@@ -164,10 +164,19 @@
   const state = { date: "all", query: "", hideDone: false };
   const storageKey = "english-sentence-bank-completed-v1";
   let completed = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
-  const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text], sentenceIndex) => ({
+  const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
     id: `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`,
-    date: day.date, topic: topic.title, topicIndex, number, text
+    date: day.date, topic: topic.title, topicIndex, number, text, ja: ja || ""
   }))));
+  const showJaKey = "english-sentence-bank-show-ja-v1";
+  const showJaInput = document.getElementById("showJa");
+  try { showJaInput.checked = localStorage.getItem(showJaKey) !== "0"; } catch (error) {}
+  const applyShowJa = () => document.body.classList.toggle("hide-ja", !showJaInput.checked);
+  applyShowJa();
+  showJaInput.addEventListener("change", () => {
+    applyShowJa();
+    try { localStorage.setItem(showJaKey, showJaInput.checked ? "1" : "0"); } catch (error) {}
+  });
   const totalTopics = bank.reduce((sum, day) => sum + day.topics.length, 0);
   const content = document.getElementById("content");
   const search = document.getElementById("search");
@@ -217,7 +226,7 @@
     const q = normalize(state.query.trim());
     return allSentences.filter(item =>
       (state.date === "all" || item.date === state.date) &&
-      (!q || normalize(item.text + " " + item.topic).includes(q)) &&
+      (!q || normalize(item.text + " " + item.topic + " " + item.ja).includes(q)) &&
       (!state.hideDone || !completed.has(item.id))
     );
   }
@@ -238,13 +247,13 @@
     content.innerHTML = bank.map(day => {
       if (state.date !== "all" && state.date !== day.date) return "";
       const topics = day.topics.map((topic, topicIndex) => {
-        const rows = topic.sentences.map(([number, text], sentenceIndex) => {
+        const rows = topic.sentences.map(([number, text, ja], sentenceIndex) => {
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
           if (!visibleIds.has(id)) return "";
           const done = completed.has(id);
           return `<li class="sentence-row ${done ? "done" : ""}" data-id="${id}">
             <button type="button" class="check" data-check="${id}" aria-label="習得チェック">✓</button>
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><span class="sentence">${highlight(text)}</span></div>
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}</div></div>
             <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
           </li>`;
         }).join("");

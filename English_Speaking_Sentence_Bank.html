@@ -28,20 +28,14 @@
         radial-gradient(circle at 9% 0%, rgba(211,235,123,.28), transparent 31rem),
         radial-gradient(circle at 94% 13%, rgba(23,107,75,.11), transparent 27rem),
         var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      font-family: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
       line-height: 1.65;
     }
     button, input { font: inherit; }
     button { color: inherit; }
     .shell { width: min(1020px, calc(100% - 32px)); margin-inline: auto; }
     .hero { padding: 62px 0 35px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      color: var(--green); font-size: .78rem; font-weight: 850;
-      letter-spacing: .13em; text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 27px; height: 3px; border-radius: 2px; background: var(--lime); }
-    h1 { margin: 13px 0 13px; font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
+    h1 { margin: 0 0 15px; font-size: clamp(2.5rem, 6vw, 5.2rem); line-height: .99; letter-spacing: -.055em; }
     h1 span { color: var(--green); }
     .lead { max-width: 680px; margin: 0; color: var(--muted); font-size: clamp(.98rem, 2vw, 1.12rem); }
     .stats { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
@@ -64,6 +58,7 @@
     .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
     .utility { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 21px 0 0; }
     .result { margin: 0; color: var(--muted); font-size: .87rem; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     .toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .81rem; font-weight: 700; cursor: pointer; }
     .toggle input { accent-color: var(--green); }
     main { padding-bottom: 78px; }
@@ -84,9 +79,12 @@
     .sentence-row.done .sentence { color: #8c9691; }
     .check { width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 1px solid #cbd7d0; border-radius: 9px; background: #fff; color: transparent; cursor: pointer; font-size: .78rem; font-weight: 900; }
     .done .check { border-color: var(--green); background: var(--green); color: #fff; }
-    .sentence-wrap { min-width: 0; }
-    .sentence-number { display: inline-block; min-width: 2.1em; margin-right: 5px; color: var(--green); font-size: .78rem; font-weight: 900; vertical-align: .1em; }
-    .sentence { font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
+    .sentence-wrap { min-width: 0; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 5px; align-items: baseline; }
+    .sentence-number { color: var(--green); font-size: .78rem; font-weight: 900; }
+    .sentence { display: block; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
+    .ja { display: block; margin-top: 5px; color: var(--muted); font-size: .84rem; font-weight: 500; line-height: 1.6; }
+    .hide-ja .ja { display: none; }
+    .sentence-row.done .ja { color: #a3ada8; }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -123,7 +121,6 @@
 </head>
 <body>
   <header class="hero shell">
-    <div class="eyebrow">Personal speaking practice</div>
     <h1>English Speaking<br><span>Sentence Bank</span></h1>
     <p class="lead">実際の会話で言いたかった内容を、自然な英語に直して蓄積。読むだけでなく、声に出して次の会話で使える状態にするためのリストです。</p>
     <div class="stats" id="stats"></div>
@@ -134,7 +131,7 @@
       <div class="toolbar">
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-          <input id="search" type="search" placeholder="英文・トピックを検索" autocomplete="off" aria-label="英文を検索">
+          <input id="search" type="search" placeholder="英文・日本語訳・トピックを検索" autocomplete="off" aria-label="英文を検索">
           <span class="shortcut">/</span>
         </label>
         <div class="actions">
@@ -149,13 +146,16 @@
   <main class="shell">
     <div class="utility">
       <p class="result" id="result" aria-live="polite"></p>
-      <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
+      <div class="toggles">
+        <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
+        <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
+      </div>
     </div>
     <div id="content"></div>
     <div class="empty" id="empty"><strong>一致する英文がありません</strong>検索語や日付を変えてみてください。</div>
   </main>
 
-  <footer><div class="shell">English Speaking Sentence Bank · Updated October 2026</div></footer>
+  <footer><div class="shell">English Speaking Sentence Bank · Updated December 2026</div></footer>
   <button class="to-top" id="toTop" type="button" aria-label="ページ上部へ">↑</button>
 
   <script>
@@ -168,59 +168,73 @@
           "sentences": [
             [
               1,
-              "I usually wake up at 6 a.m. and start working at 8 a.m."
+              "I usually wake up at 6 a.m. and start working at 8 a.m.",
+              "いつも朝6時に起きて、8時に仕事を始める。"
             ],
             [
               2,
-              "I usually take my lunch break around 12 or 1."
+              "I usually take my lunch break around 12 or 1.",
+              "昼休みはたいてい12時か1時ごろに取る。"
             ],
             [
               3,
-              "I work from home most of the time."
+              "I work from home most of the time.",
+              "ほとんど在宅で仕事をしている。"
             ],
             [
               4,
-              "I usually have lunch at home."
+              "I usually have lunch at home.",
+              "お昼はたいてい家で食べる。"
             ],
             [
               5,
-              "I often cook for myself during my lunch break."
+              "I often cook for myself during my lunch break.",
+              "昼休みに自炊することが多い。"
             ],
             [
               6,
-              "I usually make fried rice because it's easy to cook."
+              "I usually make fried rice because it's easy to cook.",
+              "作るのが簡単だから、よくチャーハンを作る。"
             ],
             [
               7,
-              "Sometimes I watch cooking videos on YouTube and try new recipes."
+              "Sometimes I watch cooking videos on YouTube and try new recipes.",
+              "ときどきYouTubeで料理動画を見て、新しいレシピに挑戦する。"
             ],
             [
               8,
-              "I usually follow YouTube videos while I cook."
+              "I usually follow YouTube videos while I cook.",
+              "料理するときは、たいていYouTubeの動画を見ながら作る。"
             ],
             [
               9,
-              "Recently, I tried a new recipe and made a cheeseburger."
+              "Recently, I tried a new recipe and made a cheeseburger.",
+              "最近、新しいレシピに挑戦してチーズバーガーを作った。"
             ],
             [
               10,
-              "It turned out pretty well."
+              "It turned out pretty well.",
+              "なかなかうまくできた。"
             ],
             [
               11,
-              "Sometimes things don't turn out as well as I expected."
+              "Sometimes things don't turn out as well as I expected.",
+              "思ったほどうまくいかないこともある。"
             ],
             [
               12,
-              "I usually take my lunch break from noon to 1 p.m."
+              "I usually take my lunch break from noon to 1 p.m.",
+              "昼休みはたいてい12時から1時まで取る。"
             ],
             [
               13,
-              "I usually have lunch at home, so I make something for myself."
+              "I usually have lunch at home, so I make something for myself.",
+              "お昼はたいてい家で食べるので、自分で何か作る。"
             ],
             [
               14,
-              "When I go into the office, I usually eat out for lunch."
+              "When I go into the office, I usually eat out for lunch.",
+              "出社する日は、たいていお昼は外で食べる。"
             ]
           ]
         },
@@ -229,19 +243,23 @@
           "sentences": [
             [
               1,
-              "I often make fried rice because it's easy to cook."
+              "I often make fried rice because it's easy to cook.",
+              "作るのが簡単だから、よくチャーハンを作る。"
             ],
             [
               2,
-              "Sometimes I watch cooking videos on YouTube and try new recipes."
+              "Sometimes I watch cooking videos on YouTube and try new recipes.",
+              "ときどきYouTubeで料理動画を見て、新しいレシピに挑戦する。"
             ],
             [
               3,
-              "I follow the recipe while I cook."
+              "I follow the recipe while I cook.",
+              "料理するときはレシピどおりに作る。"
             ],
             [
               4,
-              "The last recipe I tried didn't turn out very well."
+              "The last recipe I tried didn't turn out very well.",
+              "この前試したレシピは、あまりうまくいかなかった。"
             ]
           ]
         },
@@ -250,43 +268,53 @@
           "sentences": [
             [
               1,
-              "Today, I'm meeting up with some friends and coworkers in Shinjuku."
+              "Today, I'm meeting up with some friends and coworkers in Shinjuku.",
+              "今日は新宿で友達や同僚と会う。"
             ],
             [
               2,
-              "We're going to an izakaya for lunch."
+              "We're going to an izakaya for lunch.",
+              "お昼に居酒屋へ行く予定だ。"
             ],
             [
               3,
-              "I'm meeting them in about an hour."
+              "I'm meeting them in about an hour.",
+              "あと1時間くらいで会う。"
             ],
             [
               4,
-              "I'm getting ready to go out now."
+              "I'm getting ready to go out now.",
+              "今、出かける準備をしている。"
             ],
             [
               5,
-              "One of my coworkers is getting married."
+              "One of my coworkers is getting married.",
+              "同僚の一人が結婚する。"
             ],
             [
               6,
-              "We're getting together to celebrate his wedding."
+              "We're getting together to celebrate his wedding.",
+              "みんなで集まって、彼の結婚をお祝いする。"
             ],
             [
               7,
-              "There'll be about ten people or so."
+              "There'll be about ten people or so.",
+              "だいたい10人くらい来る。"
             ],
             [
               8,
-              "I'm getting changed now."
+              "I'm getting changed now.",
+              "今、着替えているところだ。"
             ],
             [
               9,
-              "I'm going to Shinjuku to meet up with some friends and coworkers."
+              "I'm going to Shinjuku to meet up with some friends and coworkers.",
+              "友達や同僚に会いに新宿へ行く。"
             ],
             [
               10,
-              "About ten of us are getting together to celebrate."
+              "About ten of us are getting together to celebrate.",
+              "10人くらいで集まってお祝いする。"
             ]
           ]
         },
@@ -295,19 +323,23 @@
           "sentences": [
             [
               1,
-              "Hi, I'm Kawashima from LTS."
+              "Hi, I'm Kawashima from LTS.",
+              "こんにちは、LTSの川島です。"
             ],
             [
               2,
-              "I recently transferred to the Data Lead division."
+              "I recently transferred to the Data Lead division.",
+              "最近、Data Lead部門に異動しました。"
             ],
             [
               3,
-              "It's nice to finally talk to you."
+              "It's nice to finally talk to you.",
+              "やっとお話しできてうれしいです。"
             ],
             [
               4,
-              "We chatted a few times during the CTC project, but I think this is the first time we've actually spoken."
+              "We chatted a few times during the CTC project, but I think this is the first time we've actually spoken.",
+              "CTCのプロジェクトで何度かチャットはしましたが、ちゃんと話すのはこれが初めてだと思います。"
             ]
           ]
         }
@@ -321,47 +353,58 @@
           "sentences": [
             [
               1,
-              "Today, I tried a new recipe, and it turned out really well."
+              "Today, I tried a new recipe, and it turned out really well.",
+              "今日、新しいレシピに挑戦したら、すごくうまくできた。"
             ],
             [
               2,
-              "When I try a new recipe, I usually watch YouTube videos on my phone."
+              "When I try a new recipe, I usually watch YouTube videos on my phone.",
+              "新しいレシピに挑戦するときは、たいていスマホでYouTubeの動画を見る。"
             ],
             [
               3,
-              "His recipes are really easy to follow."
+              "His recipes are really easy to follow.",
+              "この人のレシピはすごくわかりやすい。"
             ],
             [
               4,
-              "He explains things really clearly."
+              "He explains things really clearly.",
+              "説明がとてもわかりやすい。"
             ],
             [
               5,
-              "The way he explains each step makes it really easy to follow."
+              "The way he explains each step makes it really easy to follow.",
+              "手順ごとの説明の仕方がうまいので、すごくまねしやすい。"
             ],
             [
               6,
-              "I usually follow a recipe when I cook something new."
+              "I usually follow a recipe when I cook something new.",
+              "新しい料理を作るときは、たいていレシピどおりに作る。"
             ],
             [
               7,
-              "Today, I made kimchi fried rice."
+              "Today, I made kimchi fried rice.",
+              "今日はキムチチャーハンを作った。"
             ],
             [
               8,
-              "It turned out really well."
+              "It turned out really well.",
+              "すごくうまくできた。"
             ],
             [
               9,
-              "When I try a new recipe, I usually watch YouTube on my phone."
+              "When I try a new recipe, I usually watch YouTube on my phone.",
+              "新しいレシピに挑戦するときは、たいていスマホでYouTubeを見る。"
             ],
             [
               10,
-              "His recipes are easy for me to follow."
+              "His recipes are easy for me to follow.",
+              "この人のレシピは、自分にはまねしやすい。"
             ],
             [
               11,
-              "The way he explained each step made it really easy to follow."
+              "The way he explained each step made it really easy to follow.",
+              "一つひとつの手順を丁寧に説明してくれたので、すごくまねしやすかった。"
             ]
           ]
         }
@@ -375,47 +418,58 @@
           "sentences": [
             [
               1,
-              "I’m going to Nagoya next week for some sightseeing."
+              "I’m going to Nagoya next week for some sightseeing.",
+              "来週、観光で名古屋に行く。"
             ],
             [
               2,
-              "I’m going to Ghibli Park."
+              "I’m going to Ghibli Park.",
+              "ジブリパークに行く予定だ。"
             ],
             [
               3,
-              "I really want to check out the Spirited Away exhibits."
+              "I really want to check out the Spirited Away exhibits.",
+              "『千と千尋の神隠し』の展示をぜひ見てみたい。"
             ],
             [
               4,
-              "What I love most about Spirited Away is the atmosphere."
+              "What I love most about Spirited Away is the atmosphere.",
+              "『千と千尋の神隠し』で一番好きなのは、あの雰囲気だ。"
             ],
             [
               5,
-              "I really love the world-building in Spirited Away."
+              "I really love the world-building in Spirited Away.",
+              "『千と千尋の神隠し』の世界観が本当に好きだ。"
             ],
             [
               6,
-              "The music is one of my favorite things about the movie."
+              "The music is one of my favorite things about the movie.",
+              "音楽はこの映画の好きなところのひとつだ。"
             ],
             [
               7,
-              "I sometimes listen to the Spirited Away soundtrack while I study."
+              "I sometimes listen to the Spirited Away soundtrack while I study.",
+              "勉強中に『千と千尋の神隠し』のサントラを聴くことがある。"
             ],
             [
               8,
-              "It helps me relax and focus."
+              "It helps me relax and focus.",
+              "リラックスして集中できる。"
             ],
             [
               9,
-              "It helps me concentrate on what I’m working on."
+              "It helps me concentrate on what I’m working on.",
+              "やっていることに集中しやすくなる。"
             ],
             [
               10,
-              "What I love most about Spirited Away is the atmosphere and the music."
+              "What I love most about Spirited Away is the atmosphere and the music.",
+              "『千と千尋の神隠し』で一番好きなのは、雰囲気と音楽だ。"
             ],
             [
               11,
-              "It helps me relax and focus on what I'm working on."
+              "It helps me relax and focus on what I'm working on.",
+              "リラックスして、やっていることに集中できる。"
             ]
           ]
         },
@@ -424,67 +478,83 @@
           "sentences": [
             [
               1,
-              "I have a book that my friend gave me for my birthday."
+              "I have a book that my friend gave me for my birthday.",
+              "友達が誕生日にくれた本がある。"
             ],
             [
               2,
-              "Joe Hisaishi’s music brings me into a magical, very Japanese world."
+              "Joe Hisaishi’s music brings me into a magical, very Japanese world.",
+              "久石譲の音楽は、不思議でとても日本的な世界へ連れて行ってくれる。"
             ],
             [
               3,
-              "His music gives me a sense of nostalgia."
+              "His music gives me a sense of nostalgia.",
+              "彼の音楽を聴くと懐かしい気持ちになる。"
             ],
             [
               4,
-              "It reminds me of the summers I spent with my grandfather."
+              "It reminds me of the summers I spent with my grandfather.",
+              "祖父と過ごした夏を思い出す。"
             ],
             [
               5,
-              "When I was six or seven, I used to go to the river with my grandfather."
+              "When I was six or seven, I used to go to the river with my grandfather.",
+              "6、7歳のころ、よく祖父と川に行っていた。"
             ],
             [
               6,
-              "On the way to the river, we would buy some popcorn at a convenience store."
+              "On the way to the river, we would buy some popcorn at a convenience store.",
+              "川へ行く途中、コンビニでポップコーンを買ったものだった。"
             ],
             [
               7,
-              "We would throw the popcorn into the river to feed the koi."
+              "We would throw the popcorn into the river to feed the koi.",
+              "鯉にえさをあげるために、ポップコーンを川に投げていた。"
             ],
             [
               8,
-              "That memory is a little bittersweet, but it also makes me feel calm."
+              "That memory is a little bittersweet, but it also makes me feel calm.",
+              "その思い出は少しほろ苦いけれど、気持ちを落ち着かせてもくれる。"
             ],
             [
               9,
-              "When I was in high school, I studied for university entrance exams."
+              "When I was in high school, I studied for university entrance exams.",
+              "高校生のころ、大学受験の勉強をしていた。"
             ],
             [
               10,
-              "Before I went to bed every night, I would listen to the Spirited Away soundtrack."
+              "Before I went to bed every night, I would listen to the Spirited Away soundtrack.",
+              "毎晩寝る前に、『千と千尋の神隠し』のサントラを聴いていた。"
             ],
             [
               11,
-              "It helped me calm down and soothed me."
+              "It helped me calm down and soothed me.",
+              "気持ちが落ち着いて、癒やされた。"
             ],
             [
               12,
-              "\"One Summer's Day” is one of my favorite pieces."
+              "\"One Summer's Day” is one of my favorite pieces.",
+              "「あの夏へ」は特に好きな曲のひとつだ。"
             ],
             [
               13,
-              "When I was studying for my entrance exams, I would listen to the Spirited Away soundtrack before bed."
+              "When I was studying for my entrance exams, I would listen to the Spirited Away soundtrack before bed.",
+              "受験勉強をしていたころ、寝る前に『千と千尋の神隠し』のサントラを聴いていた。"
             ],
             [
               14,
-              "It helped me calm down and made me feel at ease."
+              "It helped me calm down and made me feel at ease.",
+              "気持ちが落ち着いて、安心できた。"
             ],
             [
               15,
-              "When I was a child, I would go to the river with my grandfather."
+              "When I was a child, I would go to the river with my grandfather.",
+              "子どものころ、よく祖父と川に行っていた。"
             ],
             [
               16,
-              "We would feed the carp together."
+              "We would feed the carp together.",
+              "一緒に鯉にえさをあげていた。"
             ]
           ]
         },
@@ -493,35 +563,43 @@
           "sentences": [
             [
               1,
-              "My friends aren't very outgoing."
+              "My friends aren't very outgoing.",
+              "友達はあまり社交的なタイプではない。"
             ],
             [
               2,
-              "They're more introverted and quiet."
+              "They're more introverted and quiet.",
+              "どちらかというと内向的で物静かだ。"
             ],
             [
               3,
-              "They're not loud, and some of them are pretty shy."
+              "They're not loud, and some of them are pretty shy.",
+              "うるさくないし、なかには結構シャイな人もいる。"
             ],
             [
               4,
-              "Being around them makes me feel calm and comfortable."
+              "Being around them makes me feel calm and comfortable.",
+              "彼らと一緒にいると、落ち着いて居心地がいい。"
             ],
             [
               5,
-              "Even when no one is talking much, it doesn't feel awkward."
+              "Even when no one is talking much, it doesn't feel awkward.",
+              "誰もあまり話さなくても、気まずくならない。"
             ],
             [
               6,
-              "I prefer talking in smaller groups."
+              "I prefer talking in smaller groups.",
+              "少人数で話すほうが好きだ。"
             ],
             [
               7,
-              "I'm not really an extrovert. I'm more of an introvert."
+              "I'm not really an extrovert. I'm more of an introvert.",
+              "外向的なタイプではなく、どちらかというと内向的だ。"
             ],
             [
               8,
-              "But I love active hobbies like biking and snowboarding."
+              "But I love active hobbies like biking and snowboarding.",
+              "でも、自転車やスノーボードみたいなアクティブな趣味は大好きだ。"
             ]
           ]
         },
@@ -530,87 +608,108 @@
           "sentences": [
             [
               1,
-              "I went there by myself."
+              "I went there by myself.",
+              "そこには一人で行った。"
             ],
             [
               2,
-              "I usually go snowboarding by myself."
+              "I usually go snowboarding by myself.",
+              "スノーボードにはたいてい一人で行く。"
             ],
             [
               3,
-              "Sometimes I go snowboarding with my friend."
+              "Sometimes I go snowboarding with my friend.",
+              "友達とスノーボードに行くこともある。"
             ],
             [
               4,
-              "My friend lives in Shizuoka, and I live in Kanagawa."
+              "My friend lives in Shizuoka, and I live in Kanagawa.",
+              "友達は静岡に住んでいて、自分は神奈川に住んでいる。"
             ],
             [
               5,
-              "We live pretty far away from each other."
+              "We live pretty far away from each other.",
+              "お互いの家はかなり離れている。"
             ],
             [
               6,
-              "We go snowboarding together whenever our schedules line up."
+              "We go snowboarding together whenever our schedules line up.",
+              "予定が合うときは、一緒にスノーボードに行く。"
             ],
             [
               7,
-              "If we're both free, we usually go together."
+              "If we're both free, we usually go together.",
+              "二人とも空いていれば、たいてい一緒に行く。"
             ],
             [
               8,
-              "If our schedules line up, we'll go snowboarding together."
+              "If our schedules line up, we'll go snowboarding together.",
+              "予定が合えば、一緒にスノーボードに行くつもりだ。"
             ],
             [
               9,
-              "My friend has a car, so he usually picks me up."
+              "My friend has a car, so he usually picks me up.",
+              "友達は車を持っているので、たいてい迎えに来てくれる。"
             ],
             [
               10,
-              "Sometimes he drops by to pick me up."
+              "Sometimes he drops by to pick me up.",
+              "ときどき家に寄って迎えに来てくれる。"
             ],
             [
               11,
-              "Last year, I went snowboarding in Nagano and Niigata by myself."
+              "Last year, I went snowboarding in Nagano and Niigata by myself.",
+              "去年は一人で長野と新潟にスノーボードをしに行った。"
             ],
             [
               12,
-              "Some of my friends were surprised when I told them I went snowboarding by myself."
+              "Some of my friends were surprised when I told them I went snowboarding by myself.",
+              "一人でスノーボードに行ったと話したら、驚く友達もいた。"
             ],
             [
               13,
-              "Personally, I don't think it's that surprising."
+              "Personally, I don't think it's that surprising.",
+              "個人的には、そんなに驚くことではないと思う。"
             ],
             [
               14,
-              "To me, it just feels normal."
+              "To me, it just feels normal.",
+              "自分にとっては、ごく普通のことだ。"
             ],
             [
               15,
-              "I have a friend who lives in Shizuoka and loves snowboarding."
+              "I have a friend who lives in Shizuoka and loves snowboarding.",
+              "静岡に住んでいて、スノーボードが大好きな友達がいる。"
             ],
             [
               16,
-              "He taught me how to snowboard."
+              "He taught me how to snowboard.",
+              "彼がスノーボードを教えてくれた。"
             ],
             [
               17,
-              "If our schedules line up, we go snowboarding together."
+              "If our schedules line up, we go snowboarding together.",
+              "予定が合えば、一緒にスノーボードに行く。"
             ],
             [
               18,
-              "If we're both free, we sometimes go snowboarding together."
+              "If we're both free, we sometimes go snowboarding together.",
+              "二人とも空いていれば、ときどき一緒にスノーボードに行く。"
             ],
             [
               19,
-              "He comes by to pick me up, and then we go together."
+              "He comes by to pick me up, and then we go together.",
+              "彼が迎えに来てくれて、それから一緒に行く。"
             ],
             [
               20,
-              "He picks me up at my place."
+              "He picks me up at my place.",
+              "彼が家まで迎えに来てくれる。"
             ],
             [
               21,
-              "He drops me off at my place after we go snowboarding."
+              "He drops me off at my place after we go snowboarding.",
+              "スノーボードの後は、家まで送ってくれる。"
             ]
           ]
         },
@@ -619,19 +718,23 @@
           "sentences": [
             [
               1,
-              "I think the most important part of learning English is increasing the number of sentence patterns you're used to using."
+              "I think the most important part of learning English is increasing the number of sentence patterns you're used to using.",
+              "英語学習で一番大事なのは、使い慣れた文型の数を増やすことだと思う。"
             ],
             [
               2,
-              "I tend to lean on simple sentence structures when I’m speaking English."
+              "I tend to lean on simple sentence structures when I’m speaking English.",
+              "英語を話すとき、つい簡単な文の構造に頼りがちだ。"
             ],
             [
               3,
-              "If you’re a beginner, you can start with simple sentences like “I am...” or “I like...”"
+              "If you’re a beginner, you can start with simple sentences like “I am...” or “I like...”",
+              "初心者なら、「I am...」や「I like...」のような簡単な文から始めればいい。"
             ],
             [
               4,
-              "As you get better at English, you can start adding more details to your sentences."
+              "As you get better at English, you can start adding more details to your sentences.",
+              "英語が上達してきたら、文に詳しい情報を足していけばいい。"
             ]
           ]
         }
@@ -645,31 +748,38 @@
           "sentences": [
             [
               1,
-              "I’m going out for drinks with my friends."
+              "I’m going out for drinks with my friends.",
+              "友達と飲みに行く。"
             ],
             [
               2,
-              "I’m leaving in about 30 minutes."
+              "I’m leaving in about 30 minutes.",
+              "あと30分くらいで出かける。"
             ],
             [
               3,
-              "I’m not super excited or anything, but I’m looking forward to it."
+              "I’m not super excited or anything, but I’m looking forward to it.",
+              "すごく楽しみというほどではないけれど、楽しみにはしている。"
             ],
             [
               4,
-              "I just need to take a shower and get ready before I leave."
+              "I just need to take a shower and get ready before I leave.",
+              "出かける前に、シャワーを浴びて準備するだけだ。"
             ],
             [
               5,
-              "We’re going to an izakaya."
+              "We’re going to an izakaya.",
+              "居酒屋に行く予定だ。"
             ],
             [
               6,
-              "I’m going with some coworkers."
+              "I’m going with some coworkers.",
+              "同僚何人かと行く。"
             ],
             [
               7,
-              "I'm going out for drinks with some coworkers in about 30 minutes."
+              "I'm going out for drinks with some coworkers in about 30 minutes.",
+              "あと30分くらいで、同僚何人かと飲みに行く。"
             ]
           ]
         }
@@ -683,47 +793,58 @@
           "sentences": [
             [
               1,
-              "I love Okinawa because the atmosphere is so warm and nice."
+              "I love Okinawa because the atmosphere is so warm and nice.",
+              "沖縄は雰囲気がとても温かくて心地いいから大好きだ。"
             ],
             [
               2,
-              "You don't get that kind of atmosphere anywhere else in Japan."
+              "You don't get that kind of atmosphere anywhere else in Japan.",
+              "ああいう雰囲気は、日本のほかの場所ではなかなか味わえない。"
             ],
             [
               3,
-              "I love the sea and the food in Okinawa, especially Okinawa soba."
+              "I love the sea and the food in Okinawa, especially Okinawa soba.",
+              "沖縄の海と食べ物、特に沖縄そばが大好きだ。"
             ],
             [
               4,
-              "Okinawa soba is very different from the ramen you get in other parts of Japan."
+              "Okinawa soba is very different from the ramen you get in other parts of Japan.",
+              "沖縄そばは、日本のほかの地域のラーメンとはまったく違う。"
             ],
             [
               5,
-              "There are lots of different toppings, like pork and seaweed."
+              "There are lots of different toppings, like pork and seaweed.",
+              "豚肉や海藻など、いろいろなトッピングがある。"
             ],
             [
               6,
-              "I like Iekei ramen too, but I actually prefer Okinawa soba."
+              "I like Iekei ramen too, but I actually prefer Okinawa soba.",
+              "家系ラーメンも好きだけど、実は沖縄そばのほうが好きだ。"
             ],
             [
               7,
-              "The first time I had Okinawa soba was on my first trip to Okinawa."
+              "The first time I had Okinawa soba was on my first trip to Okinawa.",
+              "初めて沖縄そばを食べたのは、初めての沖縄旅行のときだった。"
             ],
             [
               8,
-              "It was actually the first thing I ate when I got to Naha."
+              "It was actually the first thing I ate when I got to Naha.",
+              "実は、那覇に着いて最初に食べたのがそれだった。"
             ],
             [
               9,
-              "The restaurant had this really nice old-school, Showa-era vibe."
+              "The restaurant had this really nice old-school, Showa-era vibe.",
+              "その店は、昭和レトロないい雰囲気だった。"
             ],
             [
               10,
-              "That nostalgic feeling isn't the most important thing to me when I travel, but it's definitely part of what I enjoy."
+              "That nostalgic feeling isn't the most important thing to me when I travel, but it's definitely part of what I enjoy.",
+              "旅行でああいう懐かしさが一番大事というわけではないけれど、楽しみのひとつなのは間違いない。"
             ],
             [
               11,
-              "My girlfriend and I both love food, so eating is a big part of our trips."
+              "My girlfriend and I both love food, so eating is a big part of our trips.",
+              "彼女も自分も食べることが大好きなので、旅行では食事が大きな楽しみだ。"
             ]
           ]
         },
@@ -732,63 +853,78 @@
           "sentences": [
             [
               1,
-              "Hokkaido has such a wide variety of great food that I can't pick just one favorite."
+              "Hokkaido has such a wide variety of great food that I can't pick just one favorite.",
+              "北海道はおいしい食べ物が本当にたくさんあるので、一番好きなものをひとつに選べない。"
             ],
             [
               2,
-              "I've had shio ramen, miso ramen, Jingisukan, sushi, and uni there."
+              "I've had shio ramen, miso ramen, Jingisukan, sushi, and uni there.",
+              "北海道では、塩ラーメン、味噌ラーメン、ジンギスカン、寿司、ウニを食べた。"
             ],
             [
               3,
-              "But if I had to pick one, I'd probably go with the uni."
+              "But if I had to pick one, I'd probably go with the uni.",
+              "でも、ひとつ選ぶとしたら、たぶんウニだ。"
             ],
             [
               4,
-              "It wasn't just the freshness. The atmosphere was great too."
+              "It wasn't just the freshness. The atmosphere was great too.",
+              "新鮮さだけじゃなく、雰囲気もすごくよかった。"
             ],
             [
               5,
-              "It was my first time having really fresh uni, and sharing that experience with my girlfriend made it even more special."
+              "It was my first time having really fresh uni, and sharing that experience with my girlfriend made it even more special.",
+              "本当に新鮮なウニを食べたのは初めてで、それを彼女と一緒に味わえたことで、さらに特別な思い出になった。"
             ],
             [
               6,
-              "That's why it's one of my favorite memories from my Hokkaido trip."
+              "That's why it's one of my favorite memories from my Hokkaido trip.",
+              "だから、北海道旅行で特に好きな思い出のひとつなんだ。"
             ],
             [
               7,
-              "If I lived in Hokkaido, I'd probably eat uni every day."
+              "If I lived in Hokkaido, I'd probably eat uni every day.",
+              "北海道に住んでいたら、たぶん毎日ウニを食べると思う。"
             ],
             [
               8,
-              "My girlfriend would definitely be on board with that because she loves seafood too."
+              "My girlfriend would definitely be on board with that because she loves seafood too.",
+              "彼女も海鮮が大好きだから、きっと大賛成するはずだ。"
             ],
             [
               9,
-              "She was really excited when we went to that uni restaurant."
+              "She was really excited when we went to that uni restaurant.",
+              "あのウニのお店に行ったとき、彼女はすごくはしゃいでいた。"
             ],
             [
               10,
-              "I think the restaurant was in Otaru."
+              "I think the restaurant was in Otaru.",
+              "そのお店は小樽にあったと思う。"
             ],
             [
               11,
-              "The uni was the best thing I ate there."
+              "The uni was the best thing I ate there.",
+              "そこで食べたものの中では、ウニが一番だった。"
             ],
             [
               12,
-              "If I went back, I'd want to eat uni every day."
+              "If I went back, I'd want to eat uni every day.",
+              "また行ったら、毎日ウニを食べたい。"
             ],
             [
               13,
-              "We walked along the Otaru Canal."
+              "We walked along the Otaru Canal.",
+              "小樽運河沿いを歩いた。"
             ],
             [
               14,
-              "The canal looks beautiful at night."
+              "The canal looks beautiful at night.",
+              "運河は夜がとてもきれいだ。"
             ],
             [
               15,
-              "There are a lot of old buildings along the canal."
+              "There are a lot of old buildings along the canal.",
+              "運河沿いには古い建物がたくさんある。"
             ]
           ]
         },
@@ -797,23 +933,28 @@
           "sentences": [
             [
               1,
-              "I watched First Love on Netflix before I went to Hokkaido."
+              "I watched First Love on Netflix before I went to Hokkaido.",
+              "北海道に行く前に、Netflixで『First Love 初恋』を観た。"
             ],
             [
               2,
-              "The show is set in Hokkaido, and some of it was filmed in Otaru."
+              "The show is set in Hokkaido, and some of it was filmed in Otaru.",
+              "このドラマは北海道が舞台で、一部は小樽で撮影された。"
             ],
             [
               3,
-              "I went to Hokkaido in spring, but in the show, there’s snow everywhere."
+              "I went to Hokkaido in spring, but in the show, there’s snow everywhere.",
+              "北海道に行ったのは春だったけど、ドラマではどこも雪景色だった。"
             ],
             [
               4,
-              "So Hokkaido looked pretty different from what I’d seen in the show."
+              "So Hokkaido looked pretty different from what I’d seen in the show.",
+              "だから、北海道はドラマで観たのとはかなり違って見えた。"
             ],
             [
               5,
-              "The title comes from Hikaru Utada's song “First Love.\""
+              "The title comes from Hikaru Utada's song “First Love.\"",
+              "タイトルは宇多田ヒカルの曲「First Love」から来ている。"
             ]
           ]
         }
@@ -827,39 +968,48 @@
           "sentences": [
             [
               1,
-              "I usually work out at home."
+              "I usually work out at home.",
+              "筋トレはたいてい家でやる。"
             ],
             [
               2,
-              "I use my dumbbells for dumbbell curls and squats."
+              "I use my dumbbells for dumbbell curls and squats.",
+              "ダンベルを使って、ダンベルカールとスクワットをしている。"
             ],
             [
               3,
-              "I usually work out two or three times a week."
+              "I usually work out two or three times a week.",
+              "筋トレはたいてい週に2、3回やる。"
             ],
             [
               4,
-              "I wish I could work out more."
+              "I wish I could work out more.",
+              "もっと筋トレできたらいいのに。"
             ],
             [
               5,
-              "Work has been really busy lately."
+              "Work has been really busy lately.",
+              "最近、仕事がすごく忙しい。"
             ],
             [
               6,
-              "If I'm super busy at work, I usually work out at night before I go to bed."
+              "If I'm super busy at work, I usually work out at night before I go to bed.",
+              "仕事がすごく忙しいときは、たいてい夜寝る前に筋トレする。"
             ],
             [
               7,
-              "Working out at night makes it harder for me to fall asleep."
+              "Working out at night makes it harder for me to fall asleep.",
+              "夜に筋トレすると寝つきが悪くなる。"
             ],
             [
               8,
-              "I'm more of a night owl."
+              "I'm more of a night owl.",
+              "どちらかというと夜型だ。"
             ],
             [
               9,
-              "I usually go to bed at around 11 p.m. or later."
+              "I usually go to bed at around 11 p.m. or later.",
+              "寝るのはたいてい夜11時ごろか、それより遅い。"
             ]
           ]
         },
@@ -868,47 +1018,58 @@
           "sentences": [
             [
               1,
-              "I always end up scrolling on my phone in the morning."
+              "I always end up scrolling on my phone in the morning.",
+              "朝はいつもついスマホをスクロールしてしまう。"
             ],
             [
               2,
-              "I end up wasting a lot of time on my phone."
+              "I end up wasting a lot of time on my phone.",
+              "結局、スマホでたくさん時間を無駄にしてしまう。"
             ],
             [
               3,
-              "I want to break that habit."
+              "I want to break that habit.",
+              "その習慣をやめたい。"
             ],
             [
               4,
-              "If I break that habit, I could make better use of my time."
+              "If I break that habit, I could make better use of my time.",
+              "その習慣をやめられたら、時間をもっと有効に使えるはずだ。"
             ],
             [
               5,
-              "I could spend that time working out, reading, or just relaxing with a cup of coffee."
+              "I could spend that time working out, reading, or just relaxing with a cup of coffee.",
+              "その時間を、筋トレや読書、コーヒーを飲みながらのんびりすることに使える。"
             ],
             [
               6,
-              "The first thing that comes to mind is keeping my phone away from my bed."
+              "The first thing that comes to mind is keeping my phone away from my bed.",
+              "まず思いつくのは、スマホをベッドから離れたところに置くことだ。"
             ],
             [
               7,
-              "That's probably the easiest way to stop myself from using my phone first thing in the morning."
+              "That's probably the easiest way to stop myself from using my phone first thing in the morning.",
+              "朝起きてすぐスマホを使わないようにするには、それが一番簡単な方法だと思う。"
             ],
             [
               8,
-              "I need to keep my phone outside my bedroom."
+              "I need to keep my phone outside my bedroom.",
+              "スマホは寝室の外に置いておく必要がある。"
             ],
             [
               9,
-              "Or maybe I could just put it in a drawer."
+              "Or maybe I could just put it in a drawer.",
+              "あるいは、引き出しにしまうだけでもいいかもしれない。"
             ],
             [
               10,
-              "I think I'll try that tomorrow morning."
+              "I think I'll try that tomorrow morning.",
+              "明日の朝、試してみようと思う。"
             ],
             [
               11,
-              "I usually wake up around 7:30 or 8."
+              "I usually wake up around 7:30 or 8.",
+              "たいてい7時半か8時ごろに起きる。"
             ]
           ]
         }
@@ -922,15 +1083,18 @@
           "sentences": [
             [
               1,
-              "Speaking in Japanese makes it easier for me to express my opinions."
+              "Speaking in Japanese makes it easier for me to express my opinions.",
+              "日本語で話すほうが、自分の意見を言いやすい。"
             ],
             [
               2,
-              "It's easier for me to express myself in Japanese."
+              "It's easier for me to express myself in Japanese.",
+              "日本語のほうが自分の気持ちや考えを表現しやすい。"
             ],
             [
               3,
-              "Speaking Japanese makes it easier for me to express my opinions."
+              "Speaking Japanese makes it easier for me to express my opinions.",
+              "日本語を話すほうが、自分の意見を言いやすい。"
             ]
           ]
         },
@@ -939,39 +1103,48 @@
           "sentences": [
             [
               1,
-              "Jung was so low-key that dancing in front of a crowd just wasn't his thing."
+              "Jung was so low-key that dancing in front of a crowd just wasn't his thing.",
+              "Jungはとても控えめな性格なので、人前で踊るのはまったく柄じゃなかった。"
             ],
             [
               2,
-              "He talks so loudly that he drives me up the wall."
+              "He talks so loudly that he drives me up the wall.",
+              "彼は声が大きすぎて、本当にイライラさせられる。"
             ],
             [
               3,
-              "That free kick was impressive enough to make me applaud."
+              "That free kick was impressive enough to make me applaud.",
+              "あのフリーキックは、思わず拍手してしまうほど見事だった。"
             ],
             [
               4,
-              "That person is weird enough to freak us out."
+              "That person is weird enough to freak us out.",
+              "あの人は、私たちがぞっとするほど変わっている。"
             ],
             [
               5,
-              "It's hot enough today to wear shorts."
+              "It's hot enough today to wear shorts.",
+              "今日は短パンをはけるくらい暑い。"
             ],
             [
               6,
-              "The movie is boring enough to make the audience fall asleep."
+              "The movie is boring enough to make the audience fall asleep.",
+              "その映画は、観客が眠ってしまうくらい退屈だ。"
             ],
             [
               7,
-              "I'm learning English so that I can earn more money."
+              "I'm learning English so that I can earn more money.",
+              "もっとお金を稼げるように英語を勉強している。"
             ],
             [
               8,
-              "It's enough to drive anyone crazy."
+              "It's enough to drive anyone crazy.",
+              "それは誰でもおかしくなってしまうほどだ。"
             ],
             [
               9,
-              "Society is awful enough to drive anyone crazy."
+              "Society is awful enough to drive anyone crazy.",
+              "社会は、誰でもおかしくなってしまうほどひどい。"
             ]
           ]
         },
@@ -980,23 +1153,28 @@
           "sentences": [
             [
               1,
-              "I think learning English is really important."
+              "I think learning English is really important.",
+              "英語を学ぶことはすごく大事だと思う。"
             ],
             [
               2,
-              "I find it really difficult to speak in public."
+              "I find it really difficult to speak in public.",
+              "人前で話すのはすごく難しいと感じる。"
             ],
             [
               3,
-              "I found it really convenient to use a sun umbrella at the beach."
+              "I found it really convenient to use a sun umbrella at the beach.",
+              "ビーチで日傘を使うのはすごく便利だと思った。"
             ],
             [
               4,
-              "I think it's rude to slurp noodles outside Japan."
+              "I think it's rude to slurp noodles outside Japan.",
+              "日本の外で麺をすすって食べるのは失礼だと思う。"
             ],
             [
               5,
-              "I think it's rude to make a fuss on a train in Japan."
+              "I think it's rude to make a fuss on a train in Japan.",
+              "日本では電車の中で騒ぐのは失礼だと思う。"
             ]
           ]
         },
@@ -1005,19 +1183,23 @@
           "sentences": [
             [
               1,
-              "Apparently, she doesn't like me at all."
+              "Apparently, she doesn't like me at all.",
+              "どうやら彼女は私のことがまったく好きではないらしい。"
             ],
             [
               2,
-              "Your MacBook Air is the same as mine."
+              "Your MacBook Air is the same as mine.",
+              "あなたのMacBook Airは私のと同じだ。"
             ],
             [
               3,
-              "His career path is the same as hers."
+              "His career path is the same as hers.",
+              "彼のキャリアは彼女のと同じだ。"
             ],
             [
               4,
-              "My personality is similar to that cartoon character's."
+              "My personality is similar to that cartoon character's.",
+              "私の性格は、あのアニメのキャラクターに似ている。"
             ]
           ]
         }
@@ -1031,19 +1213,23 @@
           "sentences": [
             [
               1,
-              "I'll pick my girlfriend up at the station so she doesn't get mad at me."
+              "I'll pick my girlfriend up at the station so she doesn't get mad at me.",
+              "彼女が怒らないように、駅まで迎えに行く。"
             ],
             [
               2,
-              "Adults aren't necessarily smart."
+              "Adults aren't necessarily smart.",
+              "大人だからといって、賢いとは限らない。"
             ],
             [
               3,
-              "When I was in high school, I used to read a lot of books."
+              "When I was in high school, I used to read a lot of books.",
+              "高校生のころは、本をたくさん読んでいた。"
             ],
             [
               4,
-              "I used to get scolded by my boss a lot."
+              "I used to get scolded by my boss a lot.",
+              "以前は上司によく叱られていた。"
             ]
           ]
         }
@@ -1057,71 +1243,88 @@
           "sentences": [
             [
               1,
-              "It’s hard to pick just one place or memory."
+              "It’s hard to pick just one place or memory.",
+              "ひとつの場所や思い出に絞るのは難しい。"
             ],
             [
               2,
-              "I went inside the house and looked around."
+              "I went inside the house and looked around.",
+              "家の中に入って、見て回った。"
             ],
             [
               3,
-              "The house made me feel nostalgic."
+              "The house made me feel nostalgic.",
+              "その家を見て、懐かしい気持ちになった。"
             ],
             [
               4,
-              "It made me feel like a kid again."
+              "It made me feel like a kid again.",
+              "子どもに戻ったような気分になった。"
             ],
             [
               5,
-              "It felt like I was stepping into a storybook."
+              "It felt like I was stepping into a storybook.",
+              "絵本の中に入り込んだような感じだった。"
             ],
             [
               6,
-              "It’s hard to explain what I liked about it."
+              "It’s hard to explain what I liked about it.",
+              "何がよかったのか、説明するのは難しい。"
             ],
             [
               7,
-              "You should go there and experience it for yourself."
+              "You should go there and experience it for yourself.",
+              "実際に行って、自分で体験してみるといいよ。"
             ],
             [
               8,
-              "It was so good that I couldn’t stop eating."
+              "It was so good that I couldn’t stop eating.",
+              "おいしすぎて、食べるのが止まらなかった。"
             ],
             [
               9,
-              "It was one of the best things I’ve ever eaten."
+              "It was one of the best things I’ve ever eaten.",
+              "今まで食べた中で、一番おいしいもののひとつだった。"
             ],
             [
               10,
-              "We’re pretty picky about food."
+              "We’re pretty picky about food.",
+              "私たちは食べ物にはかなりうるさい。"
             ],
             [
               11,
-              "It was grilled perfectly."
+              "It was grilled perfectly.",
+              "焼き加減が完璧だった。"
             ],
             [
               12,
-              "The eel alone is worth going back for."
+              "The eel alone is worth going back for.",
+              "うなぎのためだけでも、また行く価値がある。"
             ],
             [
               13,
-              "The place I went to was famous for its katsu sandwiches and shrimp sandwiches."
+              "The place I went to was famous for its katsu sandwiches and shrimp sandwiches.",
+              "行ったお店は、カツサンドとエビフライサンドで有名だった。"
             ],
             [
               14,
-              "I drank matcha soda for the first time."
+              "I drank matcha soda for the first time.",
+              "抹茶ソーダを初めて飲んだ。"
             ],
             [
               15,
-              "It was basically just matcha mixed with soda."
+              "It was basically just matcha mixed with soda.",
+              "要するに、抹茶をソーダで割っただけのものだった。"
             ],
             [
               16,
-              "I didn’t expect it to be that good."
+              "I didn’t expect it to be that good.",
+              "そんなにおいしいとは思っていなかった。"
             ],
             [
               17,
-              "But it turned out to be really good."
+              "But it turned out to be really good.",
+              "でも、飲んでみたらすごくおいしかった。"
             ]
           ]
         },
@@ -1130,39 +1333,48 @@
           "sentences": [
             [
               1,
-              "We usually just chat on Teams."
+              "We usually just chat on Teams.",
+              "普段はTeamsでチャットするだけだ。"
             ],
             [
               2,
-              "I’m pretty good at reading and writing in English."
+              "I’m pretty good at reading and writing in English.",
+              "英語の読み書きはかなり得意だ。"
             ],
             [
               3,
-              "I’m not used to speaking English."
+              "I’m not used to speaking English.",
+              "英語を話すのには慣れていない。"
             ],
             [
               4,
-              "She suddenly scheduled a one-on-one meeting with me."
+              "She suddenly scheduled a one-on-one meeting with me.",
+              "彼女が突然、1on1ミーティングを設定してきた。"
             ],
             [
               5,
-              "I could understand most of what she was saying, but I couldn’t express my thoughts very well."
+              "I could understand most of what she was saying, but I couldn’t express my thoughts very well.",
+              "彼女の言っていることはほとんど理解できたけど、自分の考えはうまく伝えられなかった。"
             ],
             [
               6,
-              "I knew what I wanted to say, but I couldn’t express it in English."
+              "I knew what I wanted to say, but I couldn’t express it in English.",
+              "言いたいことはわかっていたのに、英語で表現できなかった。"
             ],
             [
               7,
-              "I tried to speak, but the words just didn’t come out."
+              "I tried to speak, but the words just didn’t come out.",
+              "話そうとしたけど、言葉がまったく出てこなかった。"
             ],
             [
               8,
-              "It turns out my boss feels the same way about speaking English."
+              "It turns out my boss feels the same way about speaking English.",
+              "実は上司も、英語を話すことについて同じように感じていることがわかった。"
             ],
             [
               9,
-              "I need to practice speaking English so that we can communicate more smoothly with Isabel."
+              "I need to practice speaking English so that we can communicate more smoothly with Isabel.",
+              "イザベルともっとスムーズにコミュニケーションが取れるように、英語を話す練習をする必要がある。"
             ]
           ]
         },
@@ -1171,31 +1383,38 @@
           "sentences": [
             [
               1,
-              "We can read and write English, but speaking is harder for us."
+              "We can read and write English, but speaking is harder for us.",
+              "私たちは英語を読んだり書いたりはできるけど、話すのは難しい。"
             ],
             [
               2,
-              "A lot of us spend much more time practicing reading and writing than speaking."
+              "A lot of us spend much more time practicing reading and writing than speaking.",
+              "多くの日本人は、話す練習よりも読み書きの練習にずっと多くの時間を使っている。"
             ],
             [
               3,
-              "We didn’t really practice speaking or listening."
+              "We didn’t really practice speaking or listening.",
+              "話したり聞いたりする練習は、あまりしてこなかった。"
             ],
             [
               4,
-              "We spent a lot of time practicing reading and writing."
+              "We spent a lot of time practicing reading and writing.",
+              "読み書きの練習にたくさんの時間を使ってきた。"
             ],
             [
               5,
-              "If an American tourist asks me for directions, I might know how to answer, but I get nervous."
+              "If an American tourist asks me for directions, I might know how to answer, but I get nervous.",
+              "アメリカ人の観光客に道を聞かれたら、答え方はわかるかもしれないけど、緊張してしまう。"
             ],
             [
               6,
-              "We might know how to answer, but we get nervous when we actually have to speak English."
+              "We might know how to answer, but we get nervous when we actually have to speak English.",
+              "答え方はわかっていても、実際に英語を話さなければならないとなると緊張してしまう。"
             ],
             [
               7,
-              "Speaking is just as important as listening."
+              "Speaking is just as important as listening.",
+              "話すことは、聞くことと同じくらい大事だ。"
             ]
           ]
         }
@@ -1209,95 +1428,118 @@
           "sentences": [
             [
               1,
-              "My girlfriend and I have been looking for a place to live together."
+              "My girlfriend and I have been looking for a place to live together.",
+              "彼女と私は、一緒に住む家を探している。"
             ],
             [
               2,
-              "It turned out well. I found a really nice place."
+              "It turned out well. I found a really nice place.",
+              "うまくいった。すごくいい物件が見つかった。"
             ],
             [
               3,
-              "I’m going to submit some documents and the application after this conversation."
+              "I’m going to submit some documents and the application after this conversation.",
+              "この会話の後で、書類と申込書を提出するつもりだ。"
             ],
             [
               4,
-              "I’ve lived in this house with my parents for 26 years."
+              "I’ve lived in this house with my parents for 26 years.",
+              "この家で両親と26年間暮らしてきた。"
             ],
             [
               5,
-              "My family moved into this house when I was born."
+              "My family moved into this house when I was born.",
+              "生まれたときに、家族でこの家に引っ越してきた。"
             ],
             [
               6,
-              "I feel a little sad and nostalgic about leaving."
+              "I feel a little sad and nostalgic about leaving.",
+              "ここを離れるのは、少し寂しくて名残惜しい。"
             ],
             [
               7,
-              "Moving out isn’t necessarily a good thing for everyone."
+              "Moving out isn’t necessarily a good thing for everyone.",
+              "実家を出ることが、誰にとっても必ずしもいいことだとは限らない。"
             ],
             [
               8,
-              "I’m really close to my parents."
+              "I’m really close to my parents.",
+              "両親とはとても仲がいい。"
             ],
             [
               9,
-              "Most of my friends and my older brother had already moved out by my age."
+              "Most of my friends and my older brother had already moved out by my age.",
+              "友達のほとんどと兄は、私の年齢になるころにはもう家を出ていた。"
             ],
             [
               10,
-              "I grew up with six or seven close friends in Isehara."
+              "I grew up with six or seven close friends in Isehara.",
+              "伊勢原で6、7人の仲のいい友達と一緒に育った。"
             ],
             [
               11,
-              "They all moved away to Tokyo, Chiba, or somewhere else."
+              "They all moved away to Tokyo, Chiba, or somewhere else.",
+              "みんな東京や千葉など、ほかの場所へ引っ越していった。"
             ],
             [
               12,
-              "I was the last one to leave."
+              "I was the last one to leave.",
+              "私が最後に地元を離れることになった。"
             ],
             [
               13,
-              "At some point, I have to move out of my parents’ house."
+              "At some point, I have to move out of my parents’ house.",
+              "いつかは実家を出なければならない。"
             ],
             [
               14,
-              "Just because you live on your own doesn’t mean you’re fully independent."
+              "Just because you live on your own doesn’t mean you’re fully independent.",
+              "一人暮らしをしているからといって、完全に自立しているとは限らない。"
             ],
             [
               15,
-              "Their parents might be sick, so they have to take care of them."
+              "Their parents might be sick, so they have to take care of them.",
+              "親が病気で、面倒を見なければならない人もいるかもしれない。"
             ],
             [
               16,
-              "That’s not the case for me."
+              "That’s not the case for me.",
+              "私の場合はそうではない。"
             ],
             [
               17,
-              "It’s not that I don’t want to move out. It’s just that I feel a little sad and nostalgic about leaving."
+              "It’s not that I don’t want to move out. It’s just that I feel a little sad and nostalgic about leaving.",
+              "実家を出たくないわけではない。ただ、離れるのが少し寂しくて名残惜しいだけだ。"
             ],
             [
               18,
-              "Leaving my parents’ house feels like the end of Chapter One of my life."
+              "Leaving my parents’ house feels like the end of Chapter One of my life.",
+              "実家を出ることは、人生の第一章の終わりのように感じる。"
             ],
             [
               19,
-              "But there are definitely some positives too."
+              "But there are definitely some positives too.",
+              "でも、もちろんいいこともある。"
             ],
             [
               20,
-              "We’re looking forward to living together."
+              "We’re looking forward to living together.",
+              "一緒に住むのを楽しみにしている。"
             ],
             [
               21,
-              "We often talk about what furniture, dishes, and decorations we want for our new place."
+              "We often talk about what furniture, dishes, and decorations we want for our new place.",
+              "新しい家にどんな家具や食器、インテリアを置きたいか、よく話している。"
             ],
             [
               22,
-              "Imagining what our life will be like helps keep us motivated."
+              "Imagining what our life will be like helps keep us motivated.",
+              "これからの生活を想像することが、モチベーションにつながっている。"
             ],
             [
               23,
-              "What I’m trying to say is, it feels like a new chapter is starting."
+              "What I’m trying to say is, it feels like a new chapter is starting.",
+              "要するに、新しい章が始まるような気がしているということだ。"
             ]
           ]
         },
@@ -1306,51 +1548,63 @@
           "sentences": [
             [
               24,
-              "I’d say Spirited Away is probably the most famous Ghibli movie, both in Japan and around the world."
+              "I’d say Spirited Away is probably the most famous Ghibli movie, both in Japan and around the world.",
+              "『千と千尋の神隠し』は、日本でも世界でも、たぶん一番有名なジブリ映画だと思う。"
             ],
             [
               25,
-              "What I like about Boh is his character development."
+              "What I like about Boh is his character development.",
+              "坊の好きなところは、キャラクターとしての成長だ。"
             ],
             [
               26,
-              "Zeniba turns Boh into a little mouse."
+              "Zeniba turns Boh into a little mouse.",
+              "銭婆が坊を小さなネズミに変えてしまう。"
             ],
             [
               27,
-              "I love the way Boh looks, but I also really like his character arc."
+              "I love the way Boh looks, but I also really like his character arc.",
+              "坊の見た目も大好きだけど、キャラクターの成長の過程も本当に好きだ。"
             ],
             [
               28,
-              "At first, Boh is sheltered in Yubaba’s room."
+              "At first, Boh is sheltered in Yubaba’s room.",
+              "最初、坊は湯婆婆の部屋で大切に囲われて育っている。"
             ],
             [
               29,
-              "He’s spoiled, arrogant, and surprisingly strong."
+              "He’s spoiled, arrogant, and surprisingly strong.",
+              "わがままで、傲慢で、意外と力が強い。"
             ],
             [
               30,
-              "Then he starts traveling with Chihiro."
+              "Then he starts traveling with Chihiro.",
+              "そして、千尋と一緒に旅をするようになる。"
             ],
             [
               31,
-              "He finally gets to see what the outside world is like."
+              "He finally gets to see what the outside world is like.",
+              "ようやく外の世界がどんなものかを知る。"
             ],
             [
               32,
-              "He learns a lot through his journey with Chihiro."
+              "He learns a lot through his journey with Chihiro.",
+              "千尋との旅を通して、たくさんのことを学ぶ。"
             ],
             [
               33,
-              "That’s what I like most about his story."
+              "That’s what I like most about his story.",
+              "そこが彼の物語で一番好きなところだ。"
             ],
             [
               34,
-              "I found The Boy and the Heron pretty hard to understand."
+              "I found The Boy and the Heron pretty hard to understand.",
+              "『君たちはどう生きるか』はかなり難しく感じた。"
             ],
             [
               35,
-              "I prefer Spirited Away to The Boy and the Heron."
+              "I prefer Spirited Away to The Boy and the Heron.",
+              "『君たちはどう生きるか』より『千と千尋の神隠し』のほうが好きだ。"
             ]
           ]
         },
@@ -1359,23 +1613,28 @@
           "sentences": [
             [
               36,
-              "I think the music plays a really important role in the movie."
+              "I think the music plays a really important role in the movie.",
+              "この映画では、音楽がとても重要な役割を果たしていると思う。"
             ],
             [
               37,
-              "Haku gives Chihiro two or three rice balls."
+              "Haku gives Chihiro two or three rice balls.",
+              "ハクが千尋におにぎりを2、3個渡す。"
             ],
             [
               38,
-              "It makes me feel nostalgic."
+              "It makes me feel nostalgic.",
+              "懐かしい気持ちになる。"
             ],
             [
               39,
-              "It gives me this bittersweet feeling—nostalgic, a little sad, but also calming."
+              "It gives me this bittersweet feeling—nostalgic, a little sad, but also calming.",
+              "懐かしくて、少し悲しくて、でも心が落ち着くような、ほろ苦い気持ちになる。"
             ],
             [
               40,
-              "That mix of emotions makes me feel calm."
+              "That mix of emotions makes me feel calm.",
+              "そういう感情が入り混じって、心が落ち着く。"
             ]
           ]
         },
@@ -1384,43 +1643,53 @@
           "sentences": [
             [
               41,
-              "That movie wasn’t as good as I expected."
+              "That movie wasn’t as good as I expected.",
+              "あの映画は期待したほどよくなかった。"
             ],
             [
               42,
-              "The story felt a little flat."
+              "The story felt a little flat.",
+              "ストーリーが少し平坦に感じた。"
             ],
             [
               43,
-              "It didn’t really have big emotional highs and lows."
+              "It didn’t really have big emotional highs and lows.",
+              "感情の大きな起伏があまりなかった。"
             ],
             [
               44,
-              "It never really built up to anything."
+              "It never really built up to anything.",
+              "結局、盛り上がりがないまま終わってしまった。"
             ],
             [
               45,
-              "I went to Ghibli Park two weeks ago."
+              "I went to Ghibli Park two weeks ago.",
+              "2週間前にジブリパークに行った。"
             ],
             [
               46,
-              "I felt like I was in Arrietty’s world."
+              "I felt like I was in Arrietty’s world.",
+              "アリエッティの世界にいるような気分だった。"
             ],
             [
               47,
-              "It felt like I was actually living in Arrietty’s house."
+              "It felt like I was actually living in Arrietty’s house.",
+              "本当にアリエッティの家で暮らしているような感じがした。"
             ],
             [
               48,
-              "I didn’t really like the movie itself, but I loved the world and atmosphere."
+              "I didn’t really like the movie itself, but I loved the world and atmosphere.",
+              "映画自体はあまり好きではなかったけど、あの世界観と雰囲気は大好きだった。"
             ],
             [
               49,
-              "When it comes to movies, I care more about the story than the vibe."
+              "When it comes to movies, I care more about the story than the vibe.",
+              "映画に関しては、雰囲気よりもストーリーを重視する。"
             ],
             [
               50,
-              "For me, the story is the most important part of a movie."
+              "For me, the story is the most important part of a movie.",
+              "私にとって、映画で一番大事なのはストーリーだ。"
             ]
           ]
         },
@@ -1429,23 +1698,28 @@
           "sentences": [
             [
               51,
-              "I feel like watching an old Ghibli movie."
+              "I feel like watching an old Ghibli movie.",
+              "昔のジブリ映画が観たい気分だ。"
             ],
             [
               52,
-              "I watched Castle in the Sky about ten years ago."
+              "I watched Castle in the Sky about ten years ago.",
+              "『天空の城ラピュタ』を観たのは10年くらい前だ。"
             ],
             [
               53,
-              "I’ve forgotten most of the plot and the characters’ names."
+              "I’ve forgotten most of the plot and the characters’ names.",
+              "あらすじも登場人物の名前も、ほとんど忘れてしまった。"
             ],
             [
               54,
-              "I barely remember the plot or any of the characters’ names."
+              "I barely remember the plot or any of the characters’ names.",
+              "あらすじも登場人物の名前も、ほとんど覚えていない。"
             ],
             [
               55,
-              "I have a feeling it’s going to be a great experience."
+              "I have a feeling it’s going to be a great experience.",
+              "きっといい体験になる気がする。"
             ]
           ]
         }
@@ -1459,43 +1733,53 @@
           "sentences": [
             [
               1,
-              "The Dokan Festival was held yesterday."
+              "The Dokan Festival was held yesterday.",
+              "昨日、道灌まつりが開かれた。"
             ],
             [
               2,
-              "The festival runs for two days."
+              "The festival runs for two days.",
+              "お祭りは2日間開催される。"
             ],
             [
               3,
-              "We had a great time together."
+              "We had a great time together.",
+              "一緒にすごく楽しい時間を過ごした。"
             ],
             [
               4,
-              "I like festival food, especially Japanese yatai food."
+              "I like festival food, especially Japanese yatai food.",
+              "お祭りの食べ物、特に日本の屋台の食べ物が好きだ。"
             ],
             [
               5,
-              "The first thing I ate was grilled chicken."
+              "The first thing I ate was grilled chicken.",
+              "最初に食べたのは焼き鳥だった。"
             ],
             [
               6,
-              "It was sunny today for the first time in about a month."
+              "It was sunny today for the first time in about a month.",
+              "今日は1か月ぶりくらいに晴れた。"
             ],
             [
               7,
-              "We had a potato with butter on top."
+              "We had a potato with butter on top.",
+              "じゃがバターを食べた。"
             ],
             [
               8,
-              "It’s really high in calories."
+              "It’s really high in calories.",
+              "すごくカロリーが高い。"
             ],
             [
               9,
-              "The more calories it has, the better it tastes."
+              "The more calories it has, the better it tastes.",
+              "カロリーが高いほど、おいしい。"
             ],
             [
               10,
-              "My girlfriend loves shaved ice, so we had some."
+              "My girlfriend loves shaved ice, so we had some.",
+              "彼女はかき氷が大好きなので、一緒に食べた。"
             ]
           ]
         },
@@ -1504,27 +1788,33 @@
           "sentences": [
             [
               11,
-              "We did a lot of walking, so we got pretty tired."
+              "We did a lot of walking, so we got pretty tired.",
+              "たくさん歩いたので、かなり疲れた。"
             ],
             [
               12,
-              "After we grabbed some food, we went back to my place and just chilled."
+              "After we grabbed some food, we went back to my place and just chilled.",
+              "食べ物を買った後、うちに戻ってのんびりした。"
             ],
             [
               13,
-              "If we’d stayed longer, we would’ve gotten even more tired."
+              "If we’d stayed longer, we would’ve gotten even more tired.",
+              "もっと長くいたら、さらに疲れていたと思う。"
             ],
             [
               14,
-              "I’m not really a big fan of crowds."
+              "I’m not really a big fan of crowds.",
+              "人混みはあまり得意じゃない。"
             ],
             [
               15,
-              "It’s not that I don’t like festivals. I just don’t like crowds that much."
+              "It’s not that I don’t like festivals. I just don’t like crowds that much.",
+              "お祭りが嫌いなわけではない。ただ、人混みがあまり好きじゃないだけだ。"
             ],
             [
               16,
-              "I love festivals, but at the same time, I don’t really like crowds."
+              "I love festivals, but at the same time, I don’t really like crowds.",
+              "お祭りは大好きだけど、同時に人混みはあまり好きじゃない。"
             ]
           ]
         },
@@ -1533,39 +1823,48 @@
           "sentences": [
             [
               17,
-              "I wanna do something like that again."
+              "I wanna do something like that again.",
+              "またああいうことをしたい。"
             ],
             [
               18,
-              "Actually, I might get another chance next week."
+              "Actually, I might get another chance next week.",
+              "実は、来週またチャンスがあるかもしれない。"
             ],
             [
               19,
-              "Atsugi is right next to Isehara."
+              "Atsugi is right next to Isehara.",
+              "厚木は伊勢原のすぐ隣だ。"
             ],
             [
               20,
-              "I think we’ll pace ourselves differently next time."
+              "I think we’ll pace ourselves differently next time.",
+              "次はペース配分を変えると思う。"
             ],
             [
               21,
-              "The Ayu Festival is famous for its fireworks."
+              "The Ayu Festival is famous for its fireworks.",
+              "鮎まつりは花火で有名だ。"
             ],
             [
               22,
-              "The fireworks are the finale of the festival."
+              "The fireworks are the finale of the festival.",
+              "花火がお祭りのフィナーレだ。"
             ],
             [
               23,
-              "It’s been about ten years since I last saw the Ayu Festival fireworks."
+              "It’s been about ten years since I last saw the Ayu Festival fireworks.",
+              "鮎まつりの花火を最後に見てから、10年くらい経つ。"
             ],
             [
               24,
-              "The last time I saw them was when I was in junior high school."
+              "The last time I saw them was when I was in junior high school.",
+              "最後に見たのは中学生のときだった。"
             ],
             [
               25,
-              "I have a feeling it’s going to be really fun."
+              "I have a feeling it’s going to be really fun.",
+              "すごく楽しくなりそうな気がする。"
             ]
           ]
         },
@@ -1574,43 +1873,53 @@
           "sentences": [
             [
               26,
-              "My girlfriend loves festivals too."
+              "My girlfriend loves festivals too.",
+              "彼女もお祭りが大好きだ。"
             ],
             [
               27,
-              "My girlfriend and I haven’t been to any festivals this year."
+              "My girlfriend and I haven’t been to any festivals this year.",
+              "彼女と私は、今年まだ一度もお祭りに行っていない。"
             ],
             [
               28,
-              "We’d been talking about going to a festival."
+              "We’d been talking about going to a festival.",
+              "お祭りに行こうと話していた。"
             ],
             [
               29,
-              "It’s perfect timing for us."
+              "It’s perfect timing for us.",
+              "私たちにとってちょうどいいタイミングだ。"
             ],
             [
               30,
-              "I like seeing my girlfriend enjoy the food."
+              "I like seeing my girlfriend enjoy the food.",
+              "彼女がおいしそうに食べているのを見るのが好きだ。"
             ],
             [
               31,
-              "I wanna make her happier."
+              "I wanna make her happier.",
+              "彼女をもっと幸せにしたい。"
             ],
             [
               32,
-              "She’s been having a hard time at work lately."
+              "She’s been having a hard time at work lately.",
+              "彼女は最近、仕事でつらい思いをしている。"
             ],
             [
               33,
-              "She hasn’t been going to work for about six months."
+              "She hasn’t been going to work for about six months.",
+              "彼女はここ半年ほど仕事に行けていない。"
             ],
             [
               34,
-              "It might take her a while to get through what she’s been dealing with."
+              "It might take her a while to get through what she’s been dealing with.",
+              "彼女が抱えていることを乗り越えるには、少し時間がかかるかもしれない。"
             ],
             [
               35,
-              "There’s no way we’re missing the festival."
+              "There’s no way we’re missing the festival.",
+              "お祭りに行かないなんてありえない。"
             ]
           ]
         },
@@ -1619,23 +1928,28 @@
           "sentences": [
             [
               36,
-              "I used to think, “What’s the point of just spending time together?”"
+              "I used to think, “What’s the point of just spending time together?”",
+              "以前は「ただ一緒に過ごすだけで何の意味があるんだろう」と思っていた。"
             ],
             [
               37,
-              "I didn’t really see the point of just spending time together."
+              "I didn’t really see the point of just spending time together.",
+              "ただ一緒に時間を過ごすことの意味が、あまりわからなかった。"
             ],
             [
               38,
-              "But I don’t feel that way anymore."
+              "But I don’t feel that way anymore.",
+              "でも、今はもうそうは思わない。"
             ],
             [
               39,
-              "Now I think just being there for someone can mean a lot."
+              "Now I think just being there for someone can mean a lot.",
+              "今は、ただそばにいてあげることが大きな意味を持つこともあると思う。"
             ],
             [
               40,
-              "This is getting kind of sad. Let’s change the subject."
+              "This is getting kind of sad. Let’s change the subject.",
+              "なんだかしんみりしてきた。話題を変えよう。"
             ]
           ]
         }
@@ -1649,63 +1963,78 @@
           "sentences": [
             [
               1,
-              "It’s not that I don’t like Gintama."
+              "It’s not that I don’t like Gintama.",
+              "『銀魂』が嫌いなわけではない。"
             ],
             [
               2,
-              "I just don’t think the live-action movie worked that well."
+              "I just don’t think the live-action movie worked that well.",
+              "ただ、実写映画はあまりうまくいっていなかったと思う。"
             ],
             [
               3,
-              "What I don’t like about that movie is the humor and the acting."
+              "What I don’t like about that movie is the humor and the acting.",
+              "あの映画で好きじゃないのは、笑いの部分と演技だ。"
             ],
             [
               4,
-              "I didn’t really like the action or the acting."
+              "I didn’t really like the action or the acting.",
+              "アクションも演技も、あまり好きじゃなかった。"
             ],
             [
               5,
-              "The jokes just didn’t land throughout the movie."
+              "The jokes just didn’t land throughout the movie.",
+              "映画を通して、ギャグがまったくウケていなかった。"
             ],
             [
               6,
-              "I felt like the comedy fell flat the whole way through."
+              "I felt like the comedy fell flat the whole way through.",
+              "最初から最後まで、笑いが空回りしているように感じた。"
             ],
             [
               7,
-              "Some live-action adaptations work really well, but others don’t."
+              "Some live-action adaptations work really well, but others don’t.",
+              "実写化には、すごくうまくいくものもあれば、そうでないものもある。"
             ],
             [
               8,
-              "What makes the difference between a good adaptation and a bad one?"
+              "What makes the difference between a good adaptation and a bad one?",
+              "いい実写化とダメな実写化の違いは何だろう？"
             ],
             [
               9,
-              "What makes a live-action adaptation work?"
+              "What makes a live-action adaptation work?",
+              "実写化が成功するかどうかは、何で決まるんだろう？"
             ],
             [
               10,
-              "I think the genre matters a lot when it comes to live-action adaptations."
+              "I think the genre matters a lot when it comes to live-action adaptations.",
+              "実写化に関しては、ジャンルがすごく重要だと思う。"
             ],
             [
               11,
-              "I think some genres are much easier to adapt into live action than others."
+              "I think some genres are much easier to adapt into live action than others.",
+              "ジャンルによって、実写化のしやすさにはかなり差があると思う。"
             ],
             [
               12,
-              "Rurouni Kenshin is a good example. Action manga and anime tend to translate pretty well into live action."
+              "Rurouni Kenshin is a good example. Action manga and anime tend to translate pretty well into live action.",
+              "『るろうに剣心』がいい例だ。アクション系のマンガやアニメは、実写化してもうまくいきやすい。"
             ],
             [
               13,
-              "Some genres translate into live action better than others."
+              "Some genres translate into live action better than others.",
+              "ジャンルによって、実写化に向いているものとそうでないものがある。"
             ],
             [
               14,
-              "Rurouni Kenshin works well because action translates well into live action."
+              "Rurouni Kenshin works well because action translates well into live action.",
+              "『るろうに剣心』がうまくいっているのは、アクションが実写に向いているからだ。"
             ],
             [
               15,
-              "Rurouni Kenshin works really well because action is easier to recreate in live action."
+              "Rurouni Kenshin works really well because action is easier to recreate in live action.",
+              "『るろうに剣心』がすごくうまくいっているのは、アクションのほうが実写で再現しやすいからだ。"
             ]
           ]
         }
@@ -1719,83 +2048,103 @@
           "sentences": [
             [
               1,
-              "This is the first iPhone I've bought in about five years."
+              "This is the first iPhone I've bought in about five years.",
+              "iPhoneを買うのは5年ぶりくらいだ。"
             ],
             [
               2,
-              "Price was one of the main reasons I switched carriers."
+              "Price was one of the main reasons I switched carriers.",
+              "キャリアを乗り換えた大きな理由のひとつは、値段だった。"
             ],
             [
               3,
-              "There's no one-size-fits-all option, but this program works for me."
+              "There's no one-size-fits-all option, but this program works for me.",
+              "誰にでも合う方法はないけれど、このプログラムは自分には合っている。"
             ],
             [
               4,
-              "I think switching carriers every two years is a smart way to keep the cost of owning an iPhone down."
+              "I think switching carriers every two years is a smart way to keep the cost of owning an iPhone down.",
+              "2年ごとにキャリアを乗り換えるのは、iPhoneを持つ費用を抑える賢い方法だと思う。"
             ],
             [
               5,
-              "If you forget to return it, you'll have to pay full price for the iPhone."
+              "If you forget to return it, you'll have to pay full price for the iPhone.",
+              "返却し忘れると、iPhoneの代金を全額払わなければならなくなる。"
             ],
             [
               6,
-              "I set a reminder for the return deadline because I don't want to shoot myself in the foot."
+              "I set a reminder for the return deadline because I don't want to shoot myself in the foot.",
+              "自分で自分の首を絞めたくないので、返却期限のリマインダーを設定した。"
             ],
             [
               7,
-              "If you don't want to get burned, you should set a reminder."
+              "If you don't want to get burned, you should set a reminder.",
+              "痛い目を見たくないなら、リマインダーを設定しておいたほうがいい。"
             ],
             [
               8,
-              "The battery life is so much better than on my old phone."
+              "The battery life is so much better than on my old phone.",
+              "バッテリーの持ちが、前のスマホよりずっといい。"
             ],
             [
               9,
-              "I used to carry a portable charger with me."
+              "I used to carry a portable charger with me.",
+              "以前はモバイルバッテリーを持ち歩いていた。"
             ],
             [
               10,
-              "Now that I have the iPhone 17e, I don't have to carry a portable charger anymore."
+              "Now that I have the iPhone 17e, I don't have to carry a portable charger anymore.",
+              "iPhone 17eにしてからは、もうモバイルバッテリーを持ち歩かなくてよくなった。"
             ],
             [
               11,
-              "If I forgot to bring my portable charger, I had to borrow one from a friend or rent one."
+              "If I forgot to bring my portable charger, I had to borrow one from a friend or rent one.",
+              "モバイルバッテリーを忘れたときは、友達に借りるかレンタルするしかなかった。"
             ],
             [
               12,
-              "I don't think iPhones have changed that much over the past few years."
+              "I don't think iPhones have changed that much over the past few years.",
+              "ここ数年、iPhoneはそれほど変わっていないと思う。"
             ],
             [
               13,
-              "Camera upgrades aren't a big deal for me."
+              "Camera upgrades aren't a big deal for me.",
+              "カメラの性能向上は、自分にとってはそれほど重要ではない。"
             ],
             [
               14,
-              "Just because you don't have to worry about the battery doesn't mean you'll use your phone more."
+              "Just because you don't have to worry about the battery doesn't mean you'll use your phone more.",
+              "バッテリーを気にしなくてよくなったからといって、スマホをもっと使うようになるとは限らない。"
             ],
             [
               15,
-              "There's one more thing I like: the switch from Lightning to USB-C."
+              "There's one more thing I like: the switch from Lightning to USB-C.",
+              "もうひとつ気に入っている点がある。LightningからUSB-Cになったことだ。"
             ],
             [
               16,
-              "You don't have to carry a separate Lightning cable just for your iPhone."
+              "You don't have to carry a separate Lightning cable just for your iPhone.",
+              "iPhoneのためだけに、別にLightningケーブルを持ち歩く必要がない。"
             ],
             [
               17,
-              "All you need is one USB-C cable."
+              "All you need is one USB-C cable.",
+              "必要なのはUSB-Cケーブル1本だけだ。"
             ],
             [
               18,
-              "You can use one USB-C cable for a variety of devices, like your iPhone, MacBook, and AirPods."
+              "You can use one USB-C cable for a variety of devices, like your iPhone, MacBook, and AirPods.",
+              "USB-Cケーブル1本で、iPhone、MacBook、AirPodsなど、いろいろな機器に使える。"
             ],
             [
               19,
-              "I think that's the biggest upgrade for me."
+              "I think that's the biggest upgrade for me.",
+              "自分にとっては、それが一番大きな進化だと思う。"
             ],
             [
               20,
-              "iPhone upgrades have been pretty incremental over the past few years."
+              "iPhone upgrades have been pretty incremental over the past few years.",
+              "ここ数年、iPhoneの進化はかなり小幅だ。"
             ]
           ]
         }
@@ -1809,39 +2158,48 @@
           "sentences": [
             [
               1,
-              "It's not that I really want to move out. It's just that my girlfriend and I have been talking about living together, and it sounds really exciting."
+              "It's not that I really want to move out. It's just that my girlfriend and I have been talking about living together, and it sounds really exciting.",
+              "すごく実家を出たいというわけではない。ただ、彼女と一緒に住む話をしていて、それがすごく楽しみなんだ。"
             ],
             [
               2,
-              "What I'm looking forward to the most is spending more time together."
+              "What I'm looking forward to the most is spending more time together.",
+              "一番楽しみなのは、一緒に過ごす時間が増えることだ。"
             ],
             [
               3,
-              "I think living together will be fun most of the time, but the flip side is that dealing with household chores might be challenging."
+              "I think living together will be fun most of the time, but the flip side is that dealing with household chores might be challenging.",
+              "一緒に住むのはたいてい楽しいと思うけど、その反面、家事をこなすのは大変かもしれない。"
             ],
             [
               4,
-              "Things like taking out the trash, doing the laundry, and washing the dishes."
+              "Things like taking out the trash, doing the laundry, and washing the dishes.",
+              "ゴミ出しや洗濯、皿洗いみたいなことだ。"
             ],
             [
               5,
-              "I don't think we need to assign specific chores to each other."
+              "I don't think we need to assign specific chores to each other.",
+              "家事をそれぞれに細かく割り振る必要はないと思う。"
             ],
             [
               6,
-              "We don't need strict rules about who does what."
+              "We don't need strict rules about who does what.",
+              "誰が何をするか、厳しいルールを決める必要はない。"
             ],
             [
               7,
-              "Even if it's your turn to do the chores, you might be too busy with work."
+              "Even if it's your turn to do the chores, you might be too busy with work.",
+              "自分が家事をする番でも、仕事が忙しすぎることもあるかもしれない。"
             ],
             [
               8,
-              "In that case, your partner can help you out."
+              "In that case, your partner can help you out.",
+              "そういうときは、パートナーが手伝ってあげればいい。"
             ],
             [
               9,
-              "If you don't feel like doing the housework, just let your partner know."
+              "If you don't feel like doing the housework, just let your partner know.",
+              "家事をする気分になれないときは、パートナーにそう伝えればいい。"
             ]
           ]
         },
@@ -1850,27 +2208,33 @@
           "sentences": [
             [
               10,
-              "There's one more thing I'm looking forward to: watching TV with her."
+              "There's one more thing I'm looking forward to: watching TV with her.",
+              "もうひとつ楽しみにしていることがある。彼女と一緒にテレビを観ることだ。"
             ],
             [
               11,
-              "We both love Japanese comedy variety shows, like Ame Talk and Downtown's shows."
+              "We both love Japanese comedy variety shows, like Ame Talk and Downtown's shows.",
+              "二人とも、『アメトーーク!』やダウンタウンの番組みたいな日本のお笑いバラエティが大好きだ。"
             ],
             [
               12,
-              "Humor is closely tied to culture."
+              "Humor is closely tied to culture.",
+              "笑いは文化と深く結びついている。"
             ],
             [
               13,
-              "Watching comedy shows helps take my mind off things."
+              "Watching comedy shows helps take my mind off things.",
+              "お笑い番組を観ると、気分転換になる。"
             ],
             [
               14,
-              "Watching comedy shows together is more fun than watching them alone."
+              "Watching comedy shows together is more fun than watching them alone.",
+              "お笑い番組は、一人で観るより一緒に観るほうが楽しい。"
             ],
             [
               15,
-              "One more thing I'm looking forward to is watching TV with her."
+              "One more thing I'm looking forward to is watching TV with her.",
+              "もうひとつ楽しみにしているのは、彼女と一緒にテレビを観ることだ。"
             ]
           ]
         },
@@ -1879,35 +2243,43 @@
           "sentences": [
             [
               16,
-              "He was like, 'I'm not giving you the TV for free.'"
+              "He was like, 'I'm not giving you the TV for free.'",
+              "兄は「テレビはタダではあげないよ」みたいな感じだった。"
             ],
             [
               17,
-              "He's really particular about money."
+              "He's really particular about money.",
+              "兄はお金にすごく細かい。"
             ],
             [
               18,
-              "He recently upgraded from a 55-inch TV to a 100-inch one."
+              "He recently upgraded from a 55-inch TV to a 100-inch one.",
+              "兄は最近、55インチのテレビから100インチのテレビに買い替えた。"
             ],
             [
               19,
-              "If I offer more than he's expecting, I might end up overpaying."
+              "If I offer more than he's expecting, I might end up overpaying.",
+              "兄が考えている以上の額を提示したら、払いすぎてしまうかもしれない。"
             ],
             [
               20,
-              "I don't want to throw out a number first because I might get ripped off."
+              "I don't want to throw out a number first because I might get ripped off.",
+              "ぼったくられるかもしれないので、先に金額を言いたくない。"
             ],
             [
               21,
-              "He's being vague about the price, so it's hard to figure out what would be fair."
+              "He's being vague about the price, so it's hard to figure out what would be fair.",
+              "兄が値段をはっきり言わないので、いくらが妥当なのか判断しにくい。"
             ],
             [
               22,
-              "He's tough to negotiate with."
+              "He's tough to negotiate with.",
+              "兄は交渉相手としては手ごわい。"
             ],
             [
               23,
-              "He's pretty tight with money."
+              "He's pretty tight with money.",
+              "兄はかなりお金に厳しい。"
             ]
           ]
         },
@@ -1916,39 +2288,48 @@
           "sentences": [
             [
               24,
-              "We bought a two-seater sofa from a vintage furniture store."
+              "We bought a two-seater sofa from a vintage furniture store.",
+              "ヴィンテージ家具のお店で2人掛けのソファを買った。"
             ],
             [
               25,
-              "I wasn't really into the sofa at first, but my girlfriend absolutely loved it."
+              "I wasn't really into the sofa at first, but my girlfriend absolutely loved it.",
+              "最初はそのソファにあまり惹かれなかったけど、彼女はすごく気に入っていた。"
             ],
             [
               26,
-              "It's a soft, earthy shade of moss green, not a bright or vivid green."
+              "It's a soft, earthy shade of moss green, not a bright or vivid green.",
+              "明るく鮮やかな緑ではなく、やわらかくて落ち着いたモスグリーンだ。"
             ],
             [
               27,
-              "She loves that cozy, earthy aesthetic you see in Ghibli movies."
+              "She loves that cozy, earthy aesthetic you see in Ghibli movies.",
+              "彼女は、ジブリ映画に出てくるような、温かみのあるナチュラルな雰囲気が大好きだ。"
             ],
             [
               28,
-              "It was originally 30,000 yen, but we got it for 24,000 yen."
+              "It was originally 30,000 yen, but we got it for 24,000 yen.",
+              "もともとは3万円だったけど、2万4千円で買えた。"
             ],
             [
               29,
-              "We still need to buy a bunch of appliances, like a fridge and a washing machine."
+              "We still need to buy a bunch of appliances, like a fridge and a washing machine.",
+              "冷蔵庫や洗濯機など、まだ家電をたくさん買わなければならない。"
             ],
             [
               30,
-              "Moving out is way more expensive than I expected."
+              "Moving out is way more expensive than I expected.",
+              "実家を出るのは、思っていたよりずっとお金がかかる。"
             ],
             [
               31,
-              "I've been putting some money aside every month."
+              "I've been putting some money aside every month.",
+              "毎月少しずつお金を貯めている。"
             ],
             [
               32,
-              "I'm saving up so that I don't have to rely on my parents financially."
+              "I'm saving up so that I don't have to rely on my parents financially.",
+              "親に金銭的に頼らなくて済むように、お金を貯めている。"
             ]
           ]
         }
@@ -1962,39 +2343,48 @@
           "sentences": [
             [
               1,
-              "I don't think the recent MCU movies and shows are as good as they used to be."
+              "I don't think the recent MCU movies and shows are as good as they used to be.",
+              "最近のMCUの映画やドラマは、昔ほどおもしろくないと思う。"
             ],
             [
               2,
-              "I can't keep up with all the Marvel shows."
+              "I can't keep up with all the Marvel shows.",
+              "マーベルのドラマを全部追いきれない。"
             ],
             [
               3,
-              "The more movies they release, the more the quality seems to drop."
+              "The more movies they release, the more the quality seems to drop.",
+              "作品が増えるほど、質が落ちているように見える。"
             ],
             [
               4,
-              "Some characters just come out of nowhere."
+              "Some characters just come out of nowhere.",
+              "唐突に出てくるキャラクターもいる。"
             ],
             [
               5,
-              "They used to be really good at portraying characters' emotions."
+              "They used to be really good at portraying characters' emotions.",
+              "昔はキャラクターの感情を描くのがすごくうまかった。"
             ],
             [
               6,
-              "They have to live up to the audience's expectations."
+              "They have to live up to the audience's expectations.",
+              "観客の期待に応えなければならない。"
             ],
             [
               7,
-              "I have mixed feelings about the recent MCU movies and shows."
+              "I have mixed feelings about the recent MCU movies and shows.",
+              "最近のMCUの映画やドラマには、複雑な気持ちを抱いている。"
             ],
             [
               8,
-              "I've never seen action scenes like that before."
+              "I've never seen action scenes like that before.",
+              "あんなアクションシーンは今まで見たことがない。"
             ],
             [
               9,
-              "That scene blew my mind."
+              "That scene blew my mind.",
+              "あのシーンには度肝を抜かれた。"
             ]
           ]
         },
@@ -2003,39 +2393,48 @@
           "sentences": [
             [
               10,
-              "He has a tragic backstory."
+              "He has a tragic backstory.",
+              "彼には悲しい過去がある。"
             ],
             [
               11,
-              "He always has a smile on his face, but deep down, he's analysing the person he's talking to."
+              "He always has a smile on his face, but deep down, he's analysing the person he's talking to.",
+              "いつも笑顔だけど、内心では話している相手を分析している。"
             ],
             [
               12,
-              "I think he's always carrying this anger towards Red John."
+              "I think he's always carrying this anger towards Red John.",
+              "彼はいつもレッド・ジョンへの怒りを抱えているんだと思う。"
             ],
             [
               13,
-              "It feels like we're part of the team, trying to solve the mystery alongside Jane."
+              "It feels like we're part of the team, trying to solve the mystery alongside Jane.",
+              "自分たちもチームの一員になって、ジェーンと一緒に謎を解いているような気分になる。"
             ],
             [
               14,
-              "Most episodes have their own murder case, so you can enjoy each episode without having to follow the entire storyline."
+              "Most episodes have their own murder case, so you can enjoy each episode without having to follow the entire storyline.",
+              "ほとんどの回でそれぞれ殺人事件が起きるので、ストーリー全体を追わなくても各話を楽しめる。"
             ],
             [
               15,
-              "The mystery kept me hooked."
+              "The mystery kept me hooked.",
+              "謎に引き込まれて、目が離せなかった。"
             ],
             [
               16,
-              "I love the slow unraveling of the mystery."
+              "I love the slow unraveling of the mystery.",
+              "謎が少しずつ解き明かされていくところが大好きだ。"
             ],
             [
               17,
-              "I've watched the whole series twice."
+              "I've watched the whole series twice.",
+              "シリーズ全体を2回観た。"
             ],
             [
               18,
-              "On top of that, Red John is mysterious too."
+              "On top of that, Red John is mysterious too.",
+              "それに加えて、レッド・ジョンも謎に包まれている。"
             ]
           ]
         }
@@ -2049,35 +2448,43 @@
           "sentences": [
             [
               1,
-              "I wouldn't say it's overrated."
+              "I wouldn't say it's overrated.",
+              "過大評価されているとまでは言わない。"
             ],
             [
               2,
-              "I think it depends on whether you're a night owl or an early bird."
+              "I think it depends on whether you're a night owl or an early bird.",
+              "夜型か朝型かによると思う。"
             ],
             [
               3,
-              "What works for one person might not work for another."
+              "What works for one person might not work for another.",
+              "ある人に合うやり方が、別の人にも合うとは限らない。"
             ],
             [
               4,
-              "If you wake up early, you have plenty of time to do other things."
+              "If you wake up early, you have plenty of time to do other things.",
+              "早起きすれば、ほかのことをする時間がたっぷりある。"
             ],
             [
               5,
-              "You can take your time enjoying your morning coffee."
+              "You can take your time enjoying your morning coffee.",
+              "朝のコーヒーをゆっくり楽しめる。"
             ],
             [
               6,
-              "Getting enough sleep is more important than waking up early."
+              "Getting enough sleep is more important than waking up early.",
+              "早起きすることより、十分に睡眠をとることのほうが大事だ。"
             ],
             [
               7,
-              "I think it's important to track your sleep."
+              "I think it's important to track your sleep.",
+              "睡眠を記録することが大事だと思う。"
             ],
             [
               8,
-              "You can figure out how to improve your sleep quality."
+              "You can figure out how to improve your sleep quality.",
+              "睡眠の質をどう改善すればいいかがわかる。"
             ]
           ]
         },
@@ -2086,35 +2493,43 @@
           "sentences": [
             [
               9,
-              "I used to use an app called Pokémon Sleep."
+              "I used to use an app called Pokémon Sleep.",
+              "以前、ポケモンスリープというアプリを使っていた。"
             ],
             [
               10,
-              "What I liked about it was that it made going to bed early feel like a game."
+              "What I liked about it was that it made going to bed early feel like a game.",
+              "気に入っていたのは、早く寝ることがゲームみたいに感じられるところだった。"
             ],
             [
               11,
-              "I got tired of setting up the app every night."
+              "I got tired of setting up the app every night.",
+              "毎晩アプリをセットするのが面倒になってしまった。"
             ],
             [
               12,
-              "I ended up scrolling through social media whenever I brought my phone to bed."
+              "I ended up scrolling through social media whenever I brought my phone to bed.",
+              "スマホをベッドに持ち込むと、結局いつもSNSをスクロールしてしまっていた。"
             ],
             [
               13,
-              "The app was supposed to help me sleep better, but it actually made my sleep worse."
+              "The app was supposed to help me sleep better, but it actually made my sleep worse.",
+              "このアプリはよく眠れるようにするためのものだったのに、実際には睡眠が悪化してしまった。"
             ],
             [
               14,
-              "Smartphones are incredibly convenient, but it's hard to maintain a healthy relationship with them."
+              "Smartphones are incredibly convenient, but it's hard to maintain a healthy relationship with them.",
+              "スマホは信じられないほど便利だけど、うまく付き合っていくのは難しい。"
             ],
             [
               15,
-              "I think people all over the world struggle with smartphone addiction."
+              "I think people all over the world struggle with smartphone addiction.",
+              "世界中の人がスマホ依存に悩んでいると思う。"
             ],
             [
               16,
-              "Smartphone addiction has become a major social issue."
+              "Smartphone addiction has become a major social issue.",
+              "スマホ依存は大きな社会問題になっている。"
             ]
           ]
         }
@@ -2128,19 +2543,23 @@
           "sentences": [
             [
               1,
-              "It depends on the day and what I'm doing."
+              "It depends on the day and what I'm doing.",
+              "日によるし、何をするかにもよる。"
             ],
             [
               2,
-              "I'd plan everything—flights, hotels, a rental car, stuff like that."
+              "I'd plan everything—flights, hotels, a rental car, stuff like that.",
+              "飛行機、ホテル、レンタカーなど、全部計画を立てると思う。"
             ],
             [
               3,
-              "When it comes to food, I like to just wander around and see what looks good."
+              "When it comes to food, I like to just wander around and see what looks good.",
+              "食べ物に関しては、ぶらぶら歩いておいしそうなものを探すのが好きだ。"
             ],
             [
               4,
-              "I want to make the most of my time there."
+              "I want to make the most of my time there.",
+              "現地での時間を最大限に活かしたい。"
             ]
           ]
         },
@@ -2149,19 +2568,23 @@
           "sentences": [
             [
               5,
-              "If the flight gets delayed, I can still enjoy walking around the airport and checking out the shops."
+              "If the flight gets delayed, I can still enjoy walking around the airport and checking out the shops.",
+              "飛行機が遅れても、空港を歩き回ってお店を見て楽しむことはできる。"
             ],
             [
               6,
-              "It might turn into a good memory."
+              "It might turn into a good memory.",
+              "それがいい思い出になるかもしれない。"
             ],
             [
               7,
-              "You don't have to let it ruin your trip."
+              "You don't have to let it ruin your trip.",
+              "それで旅行を台無しにする必要はない。"
             ],
             [
               8,
-              "You can just make the best of it."
+              "You can just make the best of it.",
+              "その状況を楽しめばいい。"
             ]
           ]
         },
@@ -2170,39 +2593,48 @@
           "sentences": [
             [
               9,
-              "A rapper I like used to say that all the time."
+              "A rapper I like used to say that all the time.",
+              "好きなラッパーがよくそう言っていた。"
             ],
             [
               10,
-              "The sadness has slowly faded over time."
+              "The sadness has slowly faded over time.",
+              "悲しみは時間とともに少しずつ薄れていった。"
             ],
             [
               11,
-              "I've gotten over it."
+              "I've gotten over it.",
+              "もう乗り越えた。"
             ],
             [
               12,
-              "I picked myself back up."
+              "I picked myself back up.",
+              "自分で立ち直った。"
             ],
             [
               13,
-              "They could both rap and produce their own beats."
+              "They could both rap and produce their own beats.",
+              "二人ともラップもできて、自分たちでビートも作れた。"
             ],
             [
               14,
-              "Two of the members have passed away."
+              "Two of the members have passed away.",
+              "メンバーのうち2人が亡くなっている。"
             ],
             [
               15,
-              "He passed away about eight years ago."
+              "He passed away about eight years ago.",
+              "彼は8年くらい前に亡くなった。"
             ],
             [
               16,
-              "Their music used to give me a lot of energy."
+              "Their music used to give me a lot of energy.",
+              "昔は彼らの音楽からたくさん元気をもらっていた。"
             ],
             [
               17,
-              "But now that they're gone, their music hits me differently."
+              "But now that they're gone, their music hits me differently.",
+              "でも、彼らがいなくなった今は、その音楽が違って響く。"
             ]
           ]
         },
@@ -2211,27 +2643,163 @@
           "sentences": [
             [
               18,
-              "I feel like I should do something more special with my life."
+              "I feel like I should do something more special with my life.",
+              "人生でもっと特別なことをするべきなんじゃないかと感じる。"
             ],
             [
               19,
-              "One of my favorite lines from Kid Fresino is, “Life is not too short, but life is not so long.”"
+              "One of my favorite lines from Kid Fresino is, “Life is not too short, but life is not so long.”",
+              "KID FRESINOの好きな歌詞のひとつが「Life is not too short, but life is not so long.」だ。"
             ],
             [
               20,
-              "There's a line in one of his songs that really stuck with me."
+              "There's a line in one of his songs that really stuck with me.",
+              "彼の曲の中に、すごく心に残っている一節がある。"
             ],
             [
               21,
-              "It gives me a chance to think about my life."
+              "It gives me a chance to think about my life.",
+              "自分の人生について考えるきっかけになる。"
             ],
             [
               22,
-              "I could die tomorrow, so I want to make the most of my life."
+              "I could die tomorrow, so I want to make the most of my life.",
+              "明日死ぬかもしれないから、悔いのないように生きたい。"
             ],
             [
               23,
-              "You never know what could happen tomorrow, so I want to live my life to the fullest."
+              "You never know what could happen tomorrow, so I want to live my life to the fullest.",
+              "明日何が起こるかわからないから、人生を思いきり楽しみたい。"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "topics": [
+        {
+          "title": "Habits & Motivation",
+          "sentences": [
+            [
+              1,
+              "Once you break a habit, it's hard to get back into it.",
+              "一度習慣が途切れると、元に戻すのは難しい。"
+            ],
+            [
+              2,
+              "I ended up losing momentum after missing a couple of days.",
+              "数日間練習できなかったことで、結局勢いを失ってしまった。"
+            ],
+            [
+              3,
+              "I gradually fell out of the habit of practicing English.",
+              "徐々に英語を練習する習慣がなくなってしまった。"
+            ],
+            [
+              4,
+              "It's not that I lost interest in English. It's just that I had a lot going on at the time.",
+              "英語への興味を失ったわけではなく、ただ当時はいろいろなことが重なっていたんだ。"
+            ],
+            [
+              5,
+              "I'm trying to get back into the habit of speaking English regularly.",
+              "定期的に英語を話す習慣を取り戻そうとしている。"
+            ],
+            [
+              6,
+              "I didn't have time to practice English for two days in a row.",
+              "2日連続で英語を練習する時間がなかった。"
+            ]
+          ]
+        },
+        {
+          "title": "Moving Out & a New Living Situation",
+          "sentences": [
+            [
+              7,
+              "I recently moved out of my parents' house and moved in with my girlfriend.",
+              "最近、実家を出て彼女との同棲を始めた。"
+            ],
+            [
+              8,
+              "I got so caught up in setting up my new place that I stopped practicing English.",
+              "新居の生活環境を整えることにかかりきりになって、英語の練習をやめてしまった。"
+            ],
+            [
+              9,
+              "My parents used to cook for me, do my laundry, and wash the dishes.",
+              "以前は両親が料理や洗濯、皿洗いをしてくれていた。"
+            ],
+            [
+              10,
+              "Now that I live with my girlfriend, we have to do all those things ourselves.",
+              "今は彼女と暮らしているので、それらをすべて自分たちでやらなければならない。"
+            ]
+          ]
+        },
+        {
+          "title": "Time, Freedom & Values",
+          "sentences": [
+            [
+              11,
+              "Even though I have more responsibilities now, I feel like I have more free time than I did back then.",
+              "やるべきことが増えたにもかかわらず、以前より自由な時間が多いように感じる。"
+            ],
+            [
+              12,
+              "I think it's more about having control over my time than actually having more free time.",
+              "実際に自由な時間が増えたというより、自分で時間をコントロールできることが重要なんだと思う。"
+            ],
+            [
+              13,
+              "What I like about my new lifestyle is that I can do things at my own pace.",
+              "今の生活で気に入っているのは、自分のペースで物事を進められることだ。"
+            ],
+            [
+              14,
+              "Just because I have more responsibilities doesn't mean I have less freedom.",
+              "やるべきことが増えたからといって、自由が減るとは限らない。"
+            ],
+            [
+              15,
+              "I get to decide when I eat and what I eat.",
+              "いつ何を食べるか、自分で決められる。"
+            ]
+          ]
+        },
+        {
+          "title": "Work-Life Balance",
+          "sentences": [
+            [
+              16,
+              "My work life and personal life used to blur together.",
+              "以前は仕事とプライベートの境界が曖昧だった。"
+            ],
+            [
+              17,
+              "I felt like I was at work all the time.",
+              "常に仕事をしているような感覚だった。"
+            ],
+            [
+              18,
+              "Having a separate home office makes it easier to switch off after work.",
+              "独立した仕事部屋があることで、仕事後に気持ちを切り替えやすくなった。"
+            ],
+            [
+              19,
+              "As soon as I step out of my home office, I feel like I'm actually home.",
+              "仕事部屋から出た瞬間、ようやく家にいるという感覚になる。"
+            ]
+          ]
+        },
+        {
+          "title": "Feelings & Self-Understanding",
+          "sentences": [
+            [
+              20,
+              "Just talking things through like this feels kind of therapeutic.",
+              "こうやって話しながら考えを整理すること自体が、なんだかセラピーのように感じる。"
             ]
           ]
         }
@@ -2242,10 +2810,19 @@
   const state = { date: "all", query: "", hideDone: false };
   const storageKey = "english-sentence-bank-completed-v1";
   let completed = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
-  const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text], sentenceIndex) => ({
+  const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
     id: `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`,
-    date: day.date, topic: topic.title, topicIndex, number, text
+    date: day.date, topic: topic.title, topicIndex, number, text, ja: ja || ""
   }))));
+  const showJaKey = "english-sentence-bank-show-ja-v1";
+  const showJaInput = document.getElementById("showJa");
+  try { showJaInput.checked = localStorage.getItem(showJaKey) !== "0"; } catch (error) {}
+  const applyShowJa = () => document.body.classList.toggle("hide-ja", !showJaInput.checked);
+  applyShowJa();
+  showJaInput.addEventListener("change", () => {
+    applyShowJa();
+    try { localStorage.setItem(showJaKey, showJaInput.checked ? "1" : "0"); } catch (error) {}
+  });
   const totalTopics = bank.reduce((sum, day) => sum + day.topics.length, 0);
   const content = document.getElementById("content");
   const search = document.getElementById("search");
@@ -2295,7 +2872,7 @@
     const q = normalize(state.query.trim());
     return allSentences.filter(item =>
       (state.date === "all" || item.date === state.date) &&
-      (!q || normalize(item.text + " " + item.topic).includes(q)) &&
+      (!q || normalize(item.text + " " + item.topic + " " + item.ja).includes(q)) &&
       (!state.hideDone || !completed.has(item.id))
     );
   }
@@ -2316,13 +2893,13 @@
     content.innerHTML = bank.map(day => {
       if (state.date !== "all" && state.date !== day.date) return "";
       const topics = day.topics.map((topic, topicIndex) => {
-        const rows = topic.sentences.map(([number, text], sentenceIndex) => {
+        const rows = topic.sentences.map(([number, text, ja], sentenceIndex) => {
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
           if (!visibleIds.has(id)) return "";
           const done = completed.has(id);
           return `<li class="sentence-row ${done ? "done" : ""}" data-id="${id}">
             <button type="button" class="check" data-check="${id}" aria-label="習得チェック">✓</button>
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><span class="sentence">${highlight(text)}</span></div>
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}</div></div>
             <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
           </li>`;
         }).join("");

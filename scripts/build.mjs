@@ -74,8 +74,14 @@ else {
       const numbers = new Set();
       sentences.forEach((entry, sentenceIndex) => {
         const sWhere = `${date} / ${title} / #${sentenceIndex + 1}`;
-        if (!Array.isArray(entry) || entry.length !== 2) return fail(`${sWhere}: [番号, "英文"] の形式ではありません`);
-        const [number, text] = entry;
+        if (!Array.isArray(entry) || (entry.length !== 2 && entry.length !== 3)) {
+          return fail(`${sWhere}: [番号, "英文"] または [番号, "英文", "日本語訳"] の形式ではありません`);
+        }
+        const [number, text, translation] = entry;
+        if (entry.length === 3) {
+          if (typeof translation !== "string" || !translation.trim()) fail(`${sWhere}: 日本語訳が空です（訳がない場合は要素ごと省略してください）`);
+          else if (translation !== translation.trim()) warnings.push(`${sWhere}: 日本語訳の前後に空白があります`);
+        }
         if (!Number.isInteger(number) || number < 1) fail(`${sWhere}: 番号が不正です (${JSON.stringify(number)})`);
         else if (numbers.has(number)) fail(`${sWhere}: 番号 ${number} が同一トピック内で重複しています`);
         numbers.add(number);
@@ -135,11 +141,15 @@ if (existsSync(OUTPUT_PATH)) {
       const nextTopic = next.topics[topicIndex];
       if (!nextTopic) return changes.push(`${day.date} / topic ${topicIndex + 1}「${topic.title}」が消えています`);
       if (nextTopic.title !== topic.title) changes.push(`${day.date} / topic ${topicIndex + 1}: 「${topic.title}」→「${nextTopic.title}」`);
-      topic.sentences.forEach(([number, text], sentenceIndex) => {
+      topic.sentences.forEach(([number, text, translation], sentenceIndex) => {
         const entry = nextTopic.sentences[sentenceIndex];
         if (!entry) return changes.push(`${day.date} / ${topic.title} / ${number}. が消えています: ${text}`);
         if (entry[0] !== number || entry[1] !== text) {
           changes.push(`${day.date} / ${topic.title} / ${number}. が変更されています:\n      旧: ${number}. ${text}\n      新: ${entry[0]}. ${entry[1]}`);
+        }
+        // A translation may be added to an entry that had none, but an existing one must not change.
+        if (translation !== undefined && entry[2] !== translation) {
+          changes.push(`${day.date} / ${topic.title} / ${number}. の日本語訳が変更されています:\n      旧: ${translation}\n      新: ${entry[2] ?? "（削除）"}`);
         }
       });
     });
@@ -197,6 +207,7 @@ const requiredFeatures = {
   "LocalStorage保存": "localStorage.setItem",
   "習得済みの非表示": 'id="hideDone"',
   "件数表示": 'id="stats"',
+  "日本語訳の表示切替": 'id="showJa"',
 };
 const missing = Object.entries(requiredFeatures).filter(([, marker]) => !html.includes(marker)).map(([name]) => name);
 if (missing.length) {
