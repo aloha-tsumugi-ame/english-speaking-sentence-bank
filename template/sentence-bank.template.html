@@ -85,7 +85,8 @@
     .btn:hover, .chip:hover { border-color: #a8bcb0; transform: translateY(-1px); }
     .filters { display: flex; gap: 8px; overflow-x: auto; padding-top: 11px; scrollbar-width: none; }
     .filters::-webkit-scrollbar { display: none; }
-    .chip { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-size: .82rem; font-weight: 800; }
+    .chip { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif; font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .chip.active { font-weight: 600; }
     .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
     .utility { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 21px 0 0; }
     .result { margin: 0; color: var(--muted); font-size: .87rem; }
