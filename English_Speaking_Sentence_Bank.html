@@ -86,8 +86,10 @@
     .btn { height: 48px; padding-inline: 14px; border-radius: 14px; font-weight: 750; white-space: nowrap; }
     .btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
     .btn:hover, .chip:hover { border-color: #a8bcb0; transform: translateY(-1px); }
-    .filters { display: flex; gap: 8px; overflow-x: auto; padding-top: 11px; scrollbar-width: none; }
-    .filters::-webkit-scrollbar { display: none; }
+    .filters { display: flex; flex-direction: column; gap: 7px; padding-top: 11px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-row.days { padding-top: 7px; border-top: 1px dashed var(--line); }
+    .chip-row.days .chip { padding: 5px 11px; font-size: .78rem; }
     .chip { flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif; font-size: .82rem; font-weight: 500; font-variant-numeric: tabular-nums; }
     .chip.active { font-weight: 600; }
     .chip.active { border-color: var(--green); background: var(--green); color: #fff; }
@@ -97,11 +99,15 @@
     .toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .81rem; font-weight: 700; cursor: pointer; }
     .toggle input { accent-color: var(--green); }
     main { padding-bottom: 78px; }
-    .date-block { margin-top: 44px; scroll-margin-top: 150px; }
+    .month-head { display: flex; align-items: center; gap: 12px; margin: 58px 0 -14px; color: var(--green); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; scroll-margin-top: var(--sticky, 150px); }
+    .month-head:first-child { margin-top: 30px; }
+    .month-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .month-head small { order: 2; color: var(--muted); font-size: .74rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+    .date-block { margin-top: 44px; scroll-margin-top: var(--sticky, 150px); }
     .date-head { display: flex; align-items: end; justify-content: space-between; gap: 15px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
     .date-label { margin: 0; font-size: clamp(1.7rem, 4vw, 2.65rem); line-height: 1.1; letter-spacing: -.035em; }
     .date-count { color: var(--muted); font-size: .82rem; font-weight: 750; }
-    .topic { margin-top: 28px; scroll-margin-top: 150px; }
+    .topic { margin-top: 28px; scroll-margin-top: var(--sticky, 150px); }
     .topic-head { display: flex; gap: 13px; align-items: center; margin-bottom: 12px; }
     .topic-no { display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 auto; border-radius: 11px; background: var(--green); color: white; font-weight: 900; }
     .topic-title { margin: 0; font-size: clamp(1.18rem, 2.6vw, 1.52rem); letter-spacing: -.02em; }
@@ -144,11 +150,11 @@
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .check, .speak, .to-top, .calendar-card { display: none !important; }
+      .toolbar-wrap, .utility, .check, .speak, .to-top, .calendar-card, .month-head { display: none !important; }
       .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
-      .date-block:first-child { break-before: auto; }
+      section.date-block:first-of-type { break-before: auto; }
       .topic { break-inside: avoid; margin-top: 17px; }
       .sentence-list { box-shadow: none; }
       .sentence-row { grid-template-columns: 1fr; padding: 7px 10px; }
@@ -3203,7 +3209,7 @@
     }
   ];
 
-  const state = { date: "all", query: "", hideDone: false };
+  const state = { month: "all", date: "all", query: "", hideDone: false };
   const storageKey = "english-sentence-bank-completed-v1";
   let completed = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
   const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
@@ -3267,19 +3273,47 @@
   function visibleItems() {
     const q = normalize(state.query.trim());
     return allSentences.filter(item =>
-      (state.date === "all" || item.date === state.date) &&
+      inPeriod(item.date) &&
       (!q || normalize(item.text + " " + item.topic + " " + item.ja).includes(q)) &&
       (!state.hideDone || !completed.has(item.id))
     );
   }
 
+  // Newest first, grouped by month: the month chips wrap instead of scrolling sideways.
+  const months = [...new Set(bank.map(day => day.date.slice(0, 7)))].reverse();
+  const monthLabel = month => `${+month.slice(0, 4)}年${+month.slice(5, 7)}月`;
+  const monthTitle = month => new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(month + "-01T00:00:00Z"));
+  const dayLabel = date => `${+date.slice(5, 7)}/${+date.slice(8, 10)}`;
+  const inPeriod = date => (state.month === "all" || date.startsWith(state.month)) && (state.date === "all" || date === state.date);
+  const toolbarWrap = document.querySelector(".toolbar-wrap");
+
   function renderFilters() {
-    const options = [["all", "すべて"], ...bank.map(day => [day.date, day.date])];
-    filters.innerHTML = options.map(([value, label]) => `<button type="button" class="chip ${state.date === value ? "active" : ""}" data-date="${value}">${label}</button>`).join("");
+    const chip = (kind, value, label, active) => `<button type="button" class="chip ${active ? "active" : ""}" data-${kind}="${value}">${label}</button>`;
+    let html = `<div class="chip-row">${chip("month", "all", "すべて", state.month === "all")}${months.map(month => chip("month", month, monthLabel(month), state.month === month)).join("")}</div>`;
+    if (state.month !== "all") {
+      const days = bank.filter(day => day.date.startsWith(state.month)).map(day => day.date).reverse();
+      html += `<div class="chip-row days">${chip("date", "all", "この月すべて", state.date === "all")}${days.map(date => chip("date", date, dayLabel(date), state.date === date)).join("")}</div>`;
+    }
+    filters.innerHTML = html;
+    filters.querySelectorAll("[data-month]").forEach(button => button.addEventListener("click", () => selectMonth(button.dataset.month)));
     filters.querySelectorAll("[data-date]").forEach(button => button.addEventListener("click", () => selectDate(button.dataset.date)));
+    document.documentElement.style.setProperty("--sticky", `${toolbarWrap.offsetHeight + 16}px`);
+  }
+
+  function selectMonth(month) {
+    state.month = month;
+    state.date = "all";
+    if (month !== "all") calMonth = month;
+    renderFilters();
+    renderCalendar();
+    render();
   }
 
   function selectDate(date) {
+    if (date !== "all") {
+      state.month = date.slice(0, 7);
+      calMonth = state.month;
+    }
     state.date = date;
     renderFilters();
     renderCalendar();
@@ -3358,10 +3392,7 @@
     document.getElementById("calNext").disabled = calMonth >= thisMonth;
     document.querySelectorAll("[data-cal-date]").forEach(button => button.addEventListener("click", () => {
       selectDate(button.dataset.calDate);
-      requestAnimationFrame(() => {
-        document.getElementById(`date-${button.dataset.calDate}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-        filters.querySelector(".chip.active")?.scrollIntoView({ block: "nearest", inline: "center" });
-      });
+      requestAnimationFrame(() => document.getElementById(`date-${button.dataset.calDate}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }));
   }
 
@@ -3376,8 +3407,9 @@
   function render() {
     const visible = visibleItems();
     const visibleIds = new Set(visible.map(item => item.id));
-    content.innerHTML = bank.map(day => {
-      if (state.date !== "all" && state.date !== day.date) return "";
+    let html = "", lastMonth = "";
+    for (const day of [...bank].reverse()) {
+      if (!inPeriod(day.date)) continue;
       const topics = day.topics.map((topic, topicIndex) => {
         const rows = topic.sentences.map(([number, text, ja], sentenceIndex) => {
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
@@ -3396,12 +3428,19 @@
           <ol class="sentence-list">${rows}</ol>
         </section>`;
       }).join("");
-      if (!topics) return "";
+      if (!topics) continue;
+      const month = day.date.slice(0, 7);
+      if (month !== lastMonth) {
+        const monthCount = visible.filter(item => item.date.startsWith(month)).length;
+        html += `<div class="month-head" id="month-${month}">${monthTitle(month)}<small>${monthCount} sentences</small></div>`;
+        lastMonth = month;
+      }
       const dayCount = visible.filter(item => item.date === day.date).length;
-      return `<section class="date-block" id="date-${day.date}">
+      html += `<section class="date-block" id="date-${day.date}">
         <div class="date-head"><h2 class="date-label">${formatDate(day.date)}</h2><span class="date-count">${dayCount} sentences</span></div>${topics}
       </section>`;
-    }).join("");
+    }
+    content.innerHTML = html;
     result.textContent = `${allSentences.length}文中 ${visible.length}文を表示 · チェック済み ${completed.size}文`;
     empty.style.display = visible.length ? "none" : "block";
     bindRows();
@@ -3433,7 +3472,7 @@
   document.getElementById("hideDone").addEventListener("change", event => { state.hideDone = event.target.checked; render(); });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
   document.getElementById("randomBtn").addEventListener("click", () => {
-    const pool = allSentences.filter(item => state.date === "all" || item.date === state.date);
+    const pool = allSentences.filter(item => inPeriod(item.date));
     const item = pool[Math.floor(Math.random() * pool.length)];
     state.query = item.text;
     search.value = item.text;
@@ -3447,6 +3486,7 @@
   const toTop = document.getElementById("toTop");
   addEventListener("scroll", () => toTop.classList.toggle("show", scrollY > 700), { passive: true });
   toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  addEventListener("resize", () => document.documentElement.style.setProperty("--sticky", `${toolbarWrap.offsetHeight + 16}px`), { passive: true });
   renderStreaks();
   renderCalendar();
   renderFilters();
