@@ -2988,5 +2988,125 @@
         ]
       }
     ]
+  },
+  {
+    "date": "2026-12-11",
+    "topics": [
+      {
+        "title": "Countryside vs. City",
+        "sentences": [
+          [
+            1,
+            "I love the countryside, but at the same time, I enjoy the vibe of big cities."
+          ],
+          [
+            2,
+            "There's something about the countryside that makes me feel at ease."
+          ],
+          [
+            3,
+            "It's hard to put into words how I feel."
+          ],
+          [
+            4,
+            "The beautiful scenery is one of the reasons I love the countryside."
+          ],
+          [
+            5,
+            "What I like about the countryside is all the greenery."
+          ],
+          [
+            6,
+            "I'm not sure which color I like the most, but green is the first thing that pops into my head."
+          ],
+          [
+            7,
+            "I'm pretty good at sniffing out hidden gems when I travel."
+          ],
+          [
+            8,
+            "Just because a place is rural doesn't mean it's a good place to visit."
+          ],
+          [
+            9,
+            "Popular tourist spots aren't necessarily the best places to visit."
+          ],
+          [
+            10,
+            "Both cities and rural areas have their own upsides and downsides."
+          ]
+        ]
+      },
+      {
+        "title": "Exploring Tokyo",
+        "sentences": [
+          [
+            11,
+            "Living in Tokyo comes with some trade-offs."
+          ],
+          [
+            12,
+            "Tokyo has so much to offer."
+          ],
+          [
+            13,
+            "There's a wide variety of things to do in Tokyo."
+          ],
+          [
+            14,
+            "The trains are packed every morning."
+          ],
+          [
+            15,
+            "I sometimes feel overwhelmed by the crowds in Shibuya."
+          ],
+          [
+            16,
+            "I love stumbling on little cafés in unfamiliar neighborhoods."
+          ],
+          [
+            17,
+            "I love coming across interesting shops when I walk around Tokyo."
+          ],
+          [
+            18,
+            "Walking around familiar neighborhoods can bring back a lot of memories."
+          ],
+          [
+            19,
+            "Seeing all those restaurants makes me want to try every single one of them."
+          ],
+          [
+            20,
+            "Each restaurant has its own specialty."
+          ],
+          [
+            21,
+            "Finding hidden gems is one of my strong suits."
+          ],
+          [
+            25,
+            "I'd love to try the signature dish at every restaurant I visit."
+          ]
+        ]
+      },
+      {
+        "title": "Conversation Phrases",
+        "sentences": [
+          [
+            22,
+            "Just go with the flow and keep the conversation going."
+          ],
+          [
+            23,
+            "I didn't mean to interrupt you."
+          ],
+          [
+            24,
+            "Like I said, the countryside makes me feel calm, if that makes sense."
+          ]
+        ]
+      }
+    ]
   }
 ]
