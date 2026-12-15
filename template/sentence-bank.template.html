@@ -34,7 +34,7 @@
       font-family: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
       line-height: 1.65;
     }
-    button, input { font: inherit; }
+    button, input, select { font: inherit; }
     button { color: inherit; }
     .shell { width: min(1020px, calc(100% - 32px)); margin-inline: auto; }
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 44px; align-items: center; padding: 56px 0 35px; }
@@ -69,6 +69,9 @@
     button.cal-day { cursor: pointer; transition: transform .15s ease; }
     button.cal-day:hover { transform: scale(1.08); }
     .cal-day.today { box-shadow: inset 0 0 0 2px var(--orange); }
+    .cal-day { position: relative; }
+    .cal-day.practiced::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); translate: -50% 0; }
+    .cal-legend .dot { width: 5px; height: 5px; margin-left: 8px; border-radius: 50%; background: var(--orange); }
     .cal-day.selected { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--lime); }
     .cal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--muted); font-size: .7rem; font-weight: 700; }
     .cal-legend { display: inline-flex; align-items: center; gap: 3px; }
@@ -85,6 +88,8 @@
     .btn, .chip { border: 1px solid var(--line); background: var(--paper); cursor: pointer; transition: .18s ease; }
     .btn { height: 48px; padding-inline: 14px; border-radius: 14px; font-weight: 750; white-space: nowrap; }
     .btn.primary { border-color: var(--green); background: var(--green); color: #fff; }
+    .btn:disabled { opacity: .5; cursor: default; transform: none; }
+    .btn.small { height: 34px; padding-inline: 12px; border-radius: 10px; font-size: .8rem; }
     .btn:hover, .chip:hover { border-color: #a8bcb0; transform: translateY(-1px); }
     .filters { display: flex; flex-direction: column; gap: 7px; padding-top: 11px; }
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -116,25 +121,83 @@
     .sentence-row { display: grid; grid-template-columns: 37px minmax(0, 1fr) 34px; gap: 12px; align-items: start; padding: 14px 15px; border-bottom: 1px solid var(--line); transition: .16s; }
     .sentence-row:last-child { border-bottom: 0; }
     .sentence-row:hover { background: #f8fbf9; }
-    .sentence-row.done { background: #f6f8f7; }
-    .sentence-row.done .sentence { color: #8c9691; }
-    .check { width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 1px solid #cbd7d0; border-radius: 9px; background: #fff; color: transparent; cursor: pointer; font-size: .78rem; font-weight: 900; }
-    .done .check { border-color: var(--green); background: var(--green); color: #fff; }
+    .lv { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; font-size: .76rem; font-weight: 900; font-variant-numeric: tabular-nums; cursor: default; }
+    .lv-new { border: 1px dashed #c4d0c9; color: #a3ada8; }
+    .lv-0 { background: #fde4d8; color: #b4471a; }
+    .lv-1 { background: #fbefb8; color: #7a6000; }
+    .lv-2 { background: #cfe9da; color: var(--green-dark); }
+    .lv-3 { background: var(--green-dark); color: #fff; }
+    .lv.due { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--orange); }
     .sentence-wrap { min-width: 0; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 5px; align-items: baseline; }
     .sentence-number { color: var(--green); font-size: .78rem; font-weight: 900; }
     .sentence { display: block; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
     .ja { display: block; margin-top: 5px; color: var(--muted); font-size: .84rem; font-weight: 500; line-height: 1.6; }
     .hide-ja .ja { display: none; }
-    .sentence-row.done .ja { color: #a3ada8; }
     .toggle:has(input:disabled) { opacity: .45; cursor: default; }
-    .reveal { display: none; }
     .hide-en .has-ja .sentence-body { display: flex; flex-direction: column; align-items: flex-start; }
     .hide-en .has-ja .ja { display: block; order: -1; margin-top: 0; color: var(--ink); font-size: clamp(1rem, 1.9vw, 1.1rem); font-weight: 650; line-height: 1.55; }
-    .hide-en .sentence-row.done.has-ja .ja { color: #8c9691; }
     .hide-en .has-ja:not(.revealed) .sentence { display: none; }
     .hide-en .has-ja.revealed .sentence { margin-top: 6px; }
-    .hide-en .has-ja .reveal { display: inline-flex; align-items: center; margin-top: 8px; padding: 3px 11px; border: 1px dashed #b9c8c0; border-radius: 8px; background: transparent; color: var(--green); font: inherit; font-size: .76rem; font-weight: 750; cursor: pointer; }
-    .hide-en .has-ja .reveal:hover { border-style: solid; border-color: var(--green); background: var(--green-pale); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { display: inline-flex; align-items: center; margin-top: 8px; padding: 3px 11px; border: 1px dashed #b9c8c0; border-radius: 8px; background: transparent; color: var(--green); font-size: .76rem; font-weight: 750; cursor: pointer; }
+    .pill:hover { border-style: solid; border-color: var(--green); background: var(--green-pale); }
+    .pill.used { border-style: solid; }
+    .pill.reveal { display: none; }
+    .hide-en .has-ja .pill.reveal { display: inline-flex; }
+    select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: .8rem; }
+    .practice-panel { margin-top: 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+    .pp-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+    .pp-title { margin: 0; font-size: 1.15rem; font-weight: 850; letter-spacing: -.01em; }
+    .pp-summary { margin: 2px 0 0; color: var(--muted); font-size: .84rem; font-weight: 650; }
+    .pp-summary b { color: var(--ink); }
+    .level-bar { display: flex; height: 8px; margin-top: 15px; overflow: hidden; border-radius: 99px; background: #eef2f0; }
+    .level-bar i { display: block; height: 100%; }
+    .level-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--muted); font-size: .74rem; font-weight: 700; }
+    .level-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .level-legend i { width: 9px; height: 9px; border-radius: 3px; }
+    .c-new { background: #dfe6e2; } .c-0 { background: #f0a27c; } .c-1 { background: #ecc94b; } .c-2 { background: #5fb88a; } .c-3 { background: var(--green-dark); }
+    .pp-settings { margin-top: 12px; }
+    .pp-settings summary { width: fit-content; color: var(--muted); font-size: .78rem; font-weight: 750; cursor: pointer; }
+    .pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 10px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+    .pp-row label { display: inline-flex; align-items: center; gap: 7px; }
+    .pp-note { margin: 8px 0 0; color: var(--muted); font-size: .74rem; }
+    body.practicing { overflow: hidden; }
+    .practice { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(12,32,23,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .practice[hidden] { display: none; }
+    .p-card { width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 22px 22px; border-radius: 22px; background: var(--paper); box-shadow: 0 30px 80px rgba(0,0,0,.25); outline: 0; }
+    .p-top { display: flex; align-items: center; gap: 12px; }
+    .p-count { min-width: 4.2em; color: var(--muted); font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .p-progress { flex: 1; height: 6px; overflow: hidden; border-radius: 99px; background: #eef2f0; }
+    .p-progress i { display: block; width: 0; height: 100%; background: var(--green); transition: width .25s; }
+    .p-close { width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+    .p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 22px 0 0; color: var(--muted); font-size: .78rem; font-weight: 650; }
+    .p-tag { padding: 2px 9px; border-radius: 99px; background: #eef2f0; color: var(--muted); font-size: .72rem; font-weight: 850; }
+    .p-tag.t-0 { background: #fde4d8; color: #b4471a; } .p-tag.t-1 { background: #fbefb8; color: #7a6000; } .p-tag.t-2 { background: #cfe9da; color: var(--green-dark); } .p-tag.t-3 { background: var(--green-dark); color: #fff; }
+    .p-ja { margin: 14px 0 0; font-size: clamp(1.2rem, 3.4vw, 1.55rem); font-weight: 750; line-height: 1.55; }
+    .p-answer { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--green-pale); }
+    .p-en { flex: 1; margin: 0; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.12rem, 3vw, 1.38rem); font-weight: 600; line-height: 1.45; }
+    .p-timer { margin: 14px 0 0; color: var(--muted); font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .p-main { width: 100%; margin-top: 16px; }
+    kbd { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px; font-family: inherit; font-size: .7rem; opacity: .65; }
+    .p-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 16px; }
+    .grade { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; transition: .15s; }
+    .grade:hover { transform: translateY(-1px); }
+    .grade kbd { position: absolute; top: 9px; right: 9px; margin: 0; }
+    .g-label { padding-right: 22px; font-size: .88rem; font-weight: 800; line-height: 1.35; }
+    .g-next { color: var(--muted); font-size: .74rem; font-weight: 700; }
+    .grade.g0 { border-color: #f3c3ab; } .grade.g0:hover { background: #fff4ee; }
+    .grade.g1 { border-color: #eedb8c; } .grade.g1:hover { background: #fffbe9; }
+    .grade.g2 { border-color: #9fd3b6; } .grade.g2:hover { background: #effaf4; }
+    .grade.g3 { border-color: var(--green-dark); } .grade.g3:hover { background: var(--green-pale); }
+    .p-hint { margin: 12px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+    .p-done { padding: 18px 0 4px; text-align: center; }
+    .p-done h2 { margin: 0; font-size: 1.5rem; }
+    .p-done p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+    .p-done-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .p-done-stats div { padding: 12px 6px; border-radius: 14px; background: #f3f6f4; }
+    .p-done-stats b { display: block; font-size: 1.5rem; line-height: 1.2; }
+    .p-done-stats span { color: var(--muted); font-size: .74rem; font-weight: 750; }
+    .p-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -152,14 +215,20 @@
       .shortcut { display: none; }
       .date-block { margin-top: 36px; }
       .sentence-row { grid-template-columns: 31px minmax(0,1fr) 31px; gap: 8px; padding: 13px 11px; }
-      .check { width: 25px; height: 25px; }
+      .lv { width: 25px; height: 25px; }
+      .practice { place-items: end center; padding: 8px; }
+      .p-card { padding: 16px 16px 18px; }
+      .p-grades { grid-template-columns: 1fr; }
+      .grade { flex-direction: row; align-items: baseline; justify-content: space-between; }
+      .p-card kbd { display: none; }
+      .g-label { padding-right: 0; }
       .utility { align-items: flex-start; flex-direction: column; }
     }
     @media print {
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .check, .speak, .reveal, .to-top, .calendar-card, .month-head { display: none !important; }
+      .toolbar-wrap, .utility, .lv, .speak, .row-actions, .practice-panel, .practice, .to-top, .calendar-card, .month-head { display: none !important; }
       .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
@@ -188,7 +257,7 @@
       </div>
       <div class="cal-grid cal-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
       <div class="cal-grid" id="calendar"></div>
-      <div class="cal-foot"><span id="calSummary"></span><span class="cal-legend" aria-hidden="true">少<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>多</span></div>
+      <div class="cal-foot"><span id="calSummary"></span><span class="cal-legend" aria-hidden="true">少<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>多<i class="dot"></i>練習</span></div>
     </section>
   </header>
 
@@ -210,12 +279,47 @@
   </div>
 
   <main class="shell">
+    <section class="practice-panel" aria-labelledby="ppTitle">
+      <div class="pp-main">
+        <div>
+          <h2 class="pp-title" id="ppTitle">今日の練習</h2>
+          <p class="pp-summary" id="ppSummary"></p>
+        </div>
+        <button class="btn primary" id="practiceBtn" type="button">練習を始める</button>
+      </div>
+      <div class="level-bar" id="levelBar" aria-hidden="true"></div>
+      <div class="level-legend" id="levelLegend"></div>
+      <details class="pp-settings">
+        <summary>設定・記録の書き出し</summary>
+        <div class="pp-row">
+          <label>新しい文 <select id="newPerDay">
+            <option value="0">0</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option>
+          </select> 文/日</label>
+          <label>新しい文の順番 <select id="newOrder"><option value="newest">新しい日付から</option><option value="oldest">古い日付から</option></select></label>
+        </div>
+        <div class="pp-row">
+          <button class="btn small" id="exportBtn" type="button">記録を書き出す</button>
+          <button class="btn small" id="importBtn" type="button">記録を読み込む</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="pp-note">記録はこのブラウザに保存されます。別のブラウザや端末、ローカルのファイルと公開ページでは記録が別々なので、移すときは書き出したファイルを読み込んでください（新しい方の記録で統合します）。</p>
+      </details>
+    </section>
     <div class="utility">
       <p class="result" id="result" aria-live="polite"></p>
       <div class="toggles">
         <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
         <label class="toggle"><input id="hideEn" type="checkbox"> 英文を隠す（日本語訳だけ表示）</label>
-        <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
+        <label class="toggle">レベル <select id="levelFilter" aria-label="習得レベルで絞り込み">
+          <option value="all">すべて</option>
+          <option value="due">今日の復習対象</option>
+          <option value="under2">未練習〜Lv.1</option>
+          <option value="new">未練習</option>
+          <option value="0">Lv.0 未習得</option>
+          <option value="1">Lv.1 想起可能</option>
+          <option value="2">Lv.2 自動化</option>
+          <option value="3">Lv.3 応用可能</option>
+        </select></label>
       </div>
     </div>
     <div id="content"></div>
@@ -224,17 +328,23 @@
 
   <footer><div class="shell">English Speaking Sentence Bank · Updated __UPDATED_LABEL__</div></footer>
   <button class="to-top" id="toTop" type="button" aria-label="ページ上部へ">↑</button>
+  <div class="practice" id="practice" hidden>
+    <div class="p-card" role="dialog" aria-modal="true" aria-label="今日の練習" tabindex="-1">
+      <div class="p-top"><span class="p-count" id="pCount"></span><div class="p-progress"><i id="pBar"></i></div><button type="button" class="p-close" id="pClose" aria-label="練習を終了">×</button></div>
+      <div id="pBody" aria-live="polite"></div>
+    </div>
+  </div>
 
   <script>
   const bank = __SENTENCE_BANK_DATA__;
 
-  const state = { month: "all", date: "all", query: "", hideDone: false };
-  const storageKey = "english-sentence-bank-completed-v1";
-  let completed = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+  const state = { month: "all", date: "all", query: "", level: "all" };
   const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
     id: `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`,
     date: day.date, topic: topic.title, topicIndex, number, text, ja: ja || ""
   }))));
+  allSentences.forEach((item, index) => { item.order = index; });
+  const itemById = new Map(allSentences.map(item => [item.id, item]));
   const showJaKey = "english-sentence-bank-show-ja-v1";
   const showJaInput = document.getElementById("showJa");
   try { showJaInput.checked = localStorage.getItem(showJaKey) !== "0"; } catch (error) {}
@@ -310,7 +420,7 @@
     return allSentences.filter(item =>
       inPeriod(item.date) &&
       (!q || normalize(item.text + " " + item.topic + " " + item.ja).includes(q)) &&
-      (!state.hideDone || !completed.has(item.id))
+      matchesLevel(item)
     );
   }
 
@@ -368,6 +478,321 @@
   const studied = new Set(studiedDates);
   let calMonth = thisMonth;
 
+  // ---------- spaced repetition: Japanese → English recall, Anki-like ----------
+  // Lv.0 未習得 / Lv.1 想起可能 / Lv.2 自動化 / Lv.3 応用可能.
+  // The interval grows while a card keeps getting the same answer, so mastered sentences come back less often.
+  const srsIntervals = [[1], [3, 6, 10], [7, 14, 28, 60], [30, 60, 120, 180]];
+  const levelNames = ["未習得", "想起可能", "自動化", "応用可能"];
+  const srsKey = "english-sentence-bank-srs-v1";
+  const legacyCheckKey = "english-sentence-bank-completed-v1";
+  const defaultSettings = { newPerDay: 10, newOrder: "newest" };
+  const addDays = (date, days) => fromUTC(toUTC(date) + days * DAY_MS);
+  const intervalFor = (lv, step) => srsIntervals[lv][Math.min(step, srsIntervals[lv].length - 1)];
+  const daysLabel = days => days === 1 ? "明日" : `${days}日後`;
+  let srs = loadSrs();
+
+  function loadSrs() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(srsKey) || "null"); } catch (error) {}
+    if (!data || typeof data !== "object") data = {};
+    data.cards = data.cards && typeof data.cards === "object" ? data.cards : {};
+    data.log = data.log && typeof data.log === "object" ? data.log : {};
+    data.settings = { ...defaultSettings, ...(data.settings || {}) };
+    if (!data.migrated) {
+      // Sentences checked as "習得済み" in the old version start at Lv.1 and come back for review in 3 days.
+      let legacy = [];
+      try { legacy = JSON.parse(localStorage.getItem(legacyCheckKey) || "[]"); } catch (error) {}
+      for (const id of Array.isArray(legacy) ? legacy : []) {
+        if (itemById.has(id) && !data.cards[id]) data.cards[id] = { lv: 1, step: 0, due: addDays(today, 3), last: null, n: 0, h: [] };
+      }
+      data.migrated = true;
+      try { localStorage.setItem(srsKey, JSON.stringify(data)); } catch (error) {}
+    }
+    return data;
+  }
+  function saveSrs() { try { localStorage.setItem(srsKey, JSON.stringify(srs)); } catch (error) {} }
+  const snapshot = card => card ? { lv: card.lv, step: card.step, due: card.due, last: card.last, n: card.n } : null;
+  // The state before today's first answer: answering a card again on the same day replaces the earlier answer.
+  const baseOf = card => !card ? null : card.last === today ? (card.prev ?? null) : snapshot(card);
+  const isDue = card => !!card && card.due <= today;
+
+  function nextState(id, grade) {
+    const base = baseOf(srs.cards[id]);
+    let lv, step;
+    if (grade === 2 && base?.lv === 3) { lv = 3; step = base.step + 1; }   // Lv.3 stays while it is said instantly
+    else { lv = grade; step = base?.lv === grade ? base.step + 1 : 0; }
+    const days = intervalFor(lv, step);
+    return { lv, step, days, due: addDays(today, days), base };
+  }
+  function gradeCard(id, grade, seconds) {
+    const card = srs.cards[id];
+    const next = nextState(id, grade);
+    const entry = srs.log[today] || (srs.log[today] = { reviewed: 0, fresh: 0 });
+    if (card?.last !== today) { entry.reviewed++; if (!next.base) entry.fresh++; }
+    const history = (card?.h || []).filter(([date]) => date !== today).concat([[today, grade, seconds]]).slice(-30);
+    srs.cards[id] = { lv: next.lv, step: next.step, due: next.due, last: today, n: (next.base?.n || 0) + 1, h: history, prev: next.base };
+    saveSrs();
+    return next;
+  }
+  // "会話で使えた": Lv.2 → Lv.3. Can be undone on the same day.
+  function markUsed(id) {
+    const card = srs.cards[id];
+    if (card?.lv !== 2) return;
+    srs.cards[id] = { lv: 3, step: 0, due: addDays(today, srsIntervals[3][0]), last: today, n: card.n, h: [...(card.h || []), [today, 3, null]].slice(-30), prev: baseOf(card), undo: { ...card } };
+    saveSrs();
+  }
+  function undoUsed(id) {
+    const card = srs.cards[id];
+    if (card?.undo) { srs.cards[id] = card.undo; saveSrs(); }
+  }
+
+  function matchesLevel(item) {
+    const card = srs.cards[item.id];
+    switch (state.level) {
+      case "all": return true;
+      case "due": return isDue(card);
+      case "new": return !card;
+      case "under2": return !card || card.lv < 2;
+      default: return !!card && card.lv === +state.level;
+    }
+  }
+
+  // Only sentences with a Japanese translation can be practiced (the translation is the prompt).
+  const practicePool = () => allSentences.filter(item => item.ja && inPeriod(item.date));
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+  }
+  const dueItems = pool => shuffle(pool.filter(item => isDue(srs.cards[item.id])));
+  function freshItems(pool) {
+    const items = pool.filter(item => !srs.cards[item.id]);
+    // Keep the conversation order inside a session; "newest" starts from the latest session.
+    if (srs.settings.newOrder === "newest") items.sort((a, b) => a.date === b.date ? a.order - b.order : a.date < b.date ? 1 : -1);
+    return items;
+  }
+  const freshLeft = () => Math.max(0, srs.settings.newPerDay - (srs.log[today]?.fresh || 0));
+  const levelOfAll = items => items.reduce((counts, item) => { const card = srs.cards[item.id]; counts[card ? card.lv : "new"]++; return counts; }, { new: 0, 0: 0, 1: 0, 2: 0, 3: 0 });
+
+  function renderPracticePanel() {
+    const pool = practicePool();
+    const due = pool.filter(item => isDue(srs.cards[item.id])).length;
+    const fresh = Math.min(freshLeft(), freshItems(pool).length);
+    const scope = state.date !== "all" ? dayLabel(state.date) : state.month !== "all" ? monthLabel(state.month) : "すべての日付";
+    const doneToday = srs.log[today]?.reviewed || 0;
+    document.getElementById("ppSummary").innerHTML = `復習 <b>${due}</b>文 · 新しい文 <b>${fresh}</b>文 · 対象: ${scope}${doneToday ? ` · 今日は${doneToday}文練習済み` : ""}`;
+    const button = document.getElementById("practiceBtn");
+    button.disabled = !(due + fresh);
+    button.textContent = due + fresh ? `練習を始める（${due + fresh}文）` : "今日の分は完了";
+    const items = allSentences.filter(item => inPeriod(item.date));
+    const counts = levelOfAll(items);
+    const keys = ["3", "2", "1", "0", "new"];
+    const label = key => key === "new" ? "未練習" : `Lv.${key} ${levelNames[key]}`;
+    document.getElementById("levelBar").innerHTML = keys.map(key => counts[key] ? `<i class="c-${key}" style="width:${counts[key] / items.length * 100}%"></i>` : "").join("");
+    document.getElementById("levelLegend").innerHTML = keys.map(key => `<span><i class="c-${key}"></i>${label(key)} ${counts[key]}</span>`).join("");
+  }
+
+  // ---------- practice mode ----------
+  const practiceEl = document.getElementById("practice");
+  const practiceCard = practiceEl.querySelector(".p-card");
+  const pBody = document.getElementById("pBody");
+  let session = null, timerId = 0;
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voice = naturalEnglishVoice();
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || "en-US";
+    utterance.rate = .92;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    speechSynthesis.speak(utterance);
+  }
+
+  function startPractice(items, mode = "review") {
+    if (!items.length) return;
+    if (!session) session = { opener: document.activeElement };
+    Object.assign(session, { items, index: 0, mode, results: [], done: false });
+    practiceEl.hidden = false;
+    document.body.classList.add("practicing");
+    showCard();
+  }
+  function showCard() {
+    Object.assign(session, { revealed: false, started: performance.now(), seconds: null });
+    renderCard();
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      const timer = document.getElementById("pTimer");
+      if (timer && !session?.revealed) timer.textContent = `${((performance.now() - session.started) / 1000).toFixed(1)}秒`;
+    }, 100);
+  }
+  function renderCard() {
+    const item = session.items[session.index];
+    const card = srs.cards[item.id];
+    const total = session.items.length;
+    document.getElementById("pCount").textContent = `${session.index + 1} / ${total}`;
+    document.getElementById("pBar").style.width = `${session.index / total * 100}%`;
+    const tag = session.mode === "retry" ? `<span class="p-tag">おさらい（記録しません）</span>`
+      : card ? `<span class="p-tag t-${card.lv}">Lv.${card.lv} ${levelNames[card.lv]}</span>` : `<span class="p-tag">新しい文</span>`;
+    let html = `<p class="p-meta">${tag}<span>${formatDate(item.date)} · ${escapeHtml(item.topic)}</span></p>
+      <p class="p-ja">${escapeHtml(item.ja)}</p>`;
+    if (!session.revealed) {
+      html += `<p class="p-timer" id="pTimer">0.0秒</p>
+        <button type="button" class="btn primary p-main" data-p="reveal">英文を表示<kbd>Space</kbd></button>
+        <p class="p-hint">英語で声に出して言ってから、答えを確認しましょう。</p>`;
+    } else {
+      html += `<div class="p-answer"><p class="p-en" lang="en">${escapeHtml(item.text)}</p><button type="button" class="speak" data-p="speak" aria-label="英文を読み上げる">${speakerIcon}</button></div>
+        <p class="p-timer">表示まで ${session.seconds.toFixed(1)}秒</p>`;
+      if (session.mode === "retry") {
+        html += `<button type="button" class="btn primary p-main" data-p="next">次へ<kbd>Space</kbd></button>`;
+      } else {
+        const grades = [[0, "言えなかった"], [1, "時間をかければ言えた"], [2, "すぐ言えた"]];
+        if (baseOf(card)?.lv === 2) grades.push([3, "会話でも使えた"]);
+        html += `<div class="p-grades">${grades.map(([grade, label], index) => {
+          const next = nextState(item.id, grade);
+          return `<button type="button" class="grade g${grade}" data-grade="${grade}"><span class="g-label">${label}</span><span class="g-next">Lv.${next.lv} · ${daysLabel(next.days)}</span><kbd>${index + 1}</kbd></button>`;
+        }).join("")}</div>
+        <p class="p-hint">3秒以内に話し始めて自然に言い切れたら「すぐ言えた」。表現が違っても、言いたいことを自然な英語で言えていればOKです。${grades.length > 3 ? "実際の会話でも自分から使えた文は「会話でも使えた」（Lv.3）。" : ""}</p>`;
+      }
+    }
+    pBody.innerHTML = html;
+    practiceCard.focus({ preventScroll: true });
+  }
+  function reveal() {
+    session.revealed = true;
+    session.seconds = (performance.now() - session.started) / 1000;
+    clearInterval(timerId);
+    renderCard();
+  }
+  function answer(grade) {
+    const item = session.items[session.index];
+    const before = baseOf(srs.cards[item.id]);
+    const next = gradeCard(item.id, grade, Math.round(session.seconds * 10) / 10);
+    session.results.push({ item, grade, from: before ? before.lv : null, to: next.lv });
+    advance();
+  }
+  function advance() {
+    session.index++;
+    if (session.index < session.items.length) showCard();
+    else showSummary();
+  }
+  function showSummary() {
+    clearInterval(timerId);
+    session.done = true;
+    document.getElementById("pCount").textContent = `${session.items.length} / ${session.items.length}`;
+    document.getElementById("pBar").style.width = "100%";
+    const more = freshItems(practicePool()).length;
+    if (session.mode === "retry") {
+      pBody.innerHTML = `<div class="p-done"><h2>おさらい完了</h2><p>${session.items.length}文をもう一度練習しました。</p>
+        <div class="p-done-actions"><button type="button" class="btn primary" data-p="close">閉じる</button></div></div>`;
+    } else {
+      const results = session.results;
+      const count = test => results.filter(test).length;
+      const ups = count(result => result.to > (result.from ?? 0));
+      session.misses = results.filter(result => result.grade === 0).map(result => result.item);
+      pBody.innerHTML = `<div class="p-done"><h2>おつかれさま！</h2><p>${results.length}文を練習しました${ups ? ` · レベルアップ ${ups}文` : ""}</p>
+        <div class="p-done-stats">
+          <div><b>${count(result => result.grade >= 2)}</b><span>すぐ言えた</span></div>
+          <div><b>${count(result => result.grade === 1)}</b><span>時間をかければ</span></div>
+          <div><b>${count(result => result.grade === 0)}</b><span>言えなかった</span></div>
+        </div>
+        <div class="p-done-actions">
+          ${session.misses.length ? `<button type="button" class="btn" data-p="retry">言えなかった${session.misses.length}文をもう一度</button>` : ""}
+          ${more ? `<button type="button" class="btn" data-p="more">新しい文をあと5文</button>` : ""}
+          <button type="button" class="btn primary" data-p="close">閉じる</button>
+        </div></div>`;
+    }
+    practiceCard.focus({ preventScroll: true });
+    refreshAfterPractice();
+  }
+  function closePractice() {
+    if (!session) return;
+    clearInterval(timerId);
+    const opener = session.opener;
+    session = null;
+    practiceEl.hidden = true;
+    document.body.classList.remove("practicing");
+    refreshAfterPractice();
+    opener?.focus?.({ preventScroll: true });
+  }
+  function refreshAfterPractice() {
+    render();
+    renderCalendar();
+  }
+  pBody.addEventListener("click", event => {
+    const target = event.target.closest("[data-p], [data-grade]");
+    if (!target || !session) return;
+    if (target.dataset.grade !== undefined) return answer(+target.dataset.grade);
+    const action = target.dataset.p;
+    if (action === "reveal") reveal();
+    else if (action === "next") advance();
+    else if (action === "speak") speak(session.items[session.index].text);
+    else if (action === "retry") startPractice(session.misses, "retry");
+    else if (action === "more") startPractice(freshItems(practicePool()).slice(0, 5));
+    else if (action === "close") closePractice();
+  });
+  document.getElementById("pClose").addEventListener("click", closePractice);
+  practiceEl.addEventListener("click", event => { if (event.target === practiceEl) closePractice(); });
+  function practiceKeydown(event) {
+    const key = event.key;
+    if (key === "Escape") { event.preventDefault(); return closePractice(); }
+    if (session.done) return;
+    if (!session.revealed && (key === " " || key === "Enter")) { event.preventDefault(); return reveal(); }
+    if (session.revealed && session.mode === "retry" && (key === " " || key === "Enter")) { event.preventDefault(); return advance(); }
+    if (session.revealed && session.mode !== "retry" && /^[1-4]$/.test(key)) {
+      const button = pBody.querySelectorAll("[data-grade]")[+key - 1];
+      if (button) { event.preventDefault(); answer(+button.dataset.grade); }
+    }
+  }
+  document.getElementById("practiceBtn").addEventListener("click", () => {
+    const pool = practicePool();
+    startPractice([...dueItems(pool), ...freshItems(pool).slice(0, freshLeft())]);
+  });
+
+  // ---------- settings, export & import ----------
+  const newPerDayInput = document.getElementById("newPerDay");
+  const newOrderInput = document.getElementById("newOrder");
+  if (![...newPerDayInput.options].some(option => +option.value === srs.settings.newPerDay)) newPerDayInput.add(new Option(String(srs.settings.newPerDay), String(srs.settings.newPerDay)));
+  newPerDayInput.value = String(srs.settings.newPerDay);
+  newOrderInput.value = srs.settings.newOrder;
+  newPerDayInput.addEventListener("change", () => { srs.settings.newPerDay = +newPerDayInput.value; saveSrs(); renderPracticePanel(); });
+  newOrderInput.addEventListener("change", () => { srs.settings.newOrder = newOrderInput.value; saveSrs(); renderPracticePanel(); });
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const payload = { app: "english-speaking-sentence-bank", version: 1, exportedAt: new Date().toISOString(), srs };
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    link.download = `sentence-bank-progress-${today}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+  const importFile = document.getElementById("importFile");
+  document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+  const validCard = card => card && Number.isInteger(card.lv) && card.lv >= 0 && card.lv <= 3 && Number.isInteger(card.step) && /^\d{4}-\d{2}-\d{2}$/.test(card.due);
+  importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    importFile.value = "";
+    if (!file) return;
+    let incoming;
+    try { incoming = JSON.parse(await file.text()).srs; } catch (error) {}
+    if (!incoming || typeof incoming.cards !== "object") return alert("記録ファイルとして読み込めませんでした。");
+    let updated = 0;
+    // Merge: for each sentence, keep whichever record was answered more recently.
+    for (const [id, card] of Object.entries(incoming.cards)) {
+      if (!itemById.has(id) || !validCard(card)) continue;
+      const local = srs.cards[id];
+      if (!local || (card.last || "") > (local.last || "")) { srs.cards[id] = card; updated++; }
+    }
+    for (const [date, entry] of Object.entries(incoming.log || {})) {
+      const local = srs.log[date] || { reviewed: 0, fresh: 0 };
+      srs.log[date] = { reviewed: Math.max(local.reviewed, +entry.reviewed || 0), fresh: Math.max(local.fresh, +entry.fresh || 0) };
+    }
+    saveSrs();
+    render();
+    renderCalendar();
+    alert(`${updated}文の記録を読み込みました。`);
+  });
+
   // Like Duolingo: the streak survives until the end of the day after the last session.
   function streakInfo() {
     const doneToday = studied.has(today);
@@ -407,22 +832,24 @@
     const first = Date.UTC(year, month - 1, 1);
     const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const blanks = Array(new Date(first).getUTCDay()).fill('<span></span>').join("");
-    let sessions = 0, sentences = 0;
+    let sessions = 0, sentences = 0, practiceDays = 0;
     const cells = Array.from({ length: daysInMonth }, (_, index) => {
       const date = fromUTC(first + index * DAY_MS);
       const count = countByDate.get(date) || 0;
       const classes = ["cal-day"];
       if (date > today) classes.push("future");
       if (date === today) classes.push("today");
-      if (!count) return `<span class="${classes.join(" ")}">${index + 1}</span>`;
+      const practiced = srs.log[date]?.reviewed || 0;
+      if (practiced) { classes.push("practiced"); practiceDays++; }
+      if (!count) return `<span class="${classes.join(" ")}"${practiced ? ` title="${date} · ${practiced}文を練習"` : ""}>${index + 1}</span>`;
       sessions++; sentences += count;
       classes.push(count >= 30 ? "l4" : count >= 20 ? "l3" : count >= 10 ? "l2" : "l1");
       if (state.date === date) classes.push("selected");
-      return `<button type="button" class="${classes.join(" ")}" data-cal-date="${date}" title="${date} · ${count}文" aria-label="${date} ${count}文を表示">${index + 1}</button>`;
+      return `<button type="button" class="${classes.join(" ")}" data-cal-date="${date}" title="${date} · ${count}文${practiced ? ` · ${practiced}文を練習` : ""}" aria-label="${date} ${count}文を表示">${index + 1}</button>`;
     }).join("");
     document.getElementById("calendar").innerHTML = blanks + cells;
     document.getElementById("calMonth").textContent = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(first));
-    document.getElementById("calSummary").textContent = `この月: ${sessions}日 · ${sentences}文`;
+    document.getElementById("calSummary").textContent = `この月: ${sessions}日 · ${sentences}文${practiceDays ? ` · 練習${practiceDays}日` : ""}`;
     document.getElementById("calPrev").disabled = calMonth <= firstMonth;
     document.getElementById("calNext").disabled = calMonth >= thisMonth;
     document.querySelectorAll("[data-cal-date]").forEach(button => button.addEventListener("click", () => {
@@ -449,18 +876,26 @@
         const rows = topic.sentences.map(([number, text, ja], sentenceIndex) => {
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
           if (!visibleIds.has(id)) return "";
-          const done = completed.has(id);
           const shown = revealed.has(id);
-          return `<li class="sentence-row ${done ? "done" : ""} ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
-            <button type="button" class="check" data-check="${id}" aria-label="習得チェック">✓</button>
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span><button type="button" class="reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : ""}</div></div>
+          const card = srs.cards[id];
+          const badge = card
+            ? `<span class="lv lv-${card.lv} ${isDue(card) ? "due" : ""}" data-level="${card.lv}" title="Lv.${card.lv} ${levelNames[card.lv]} · ${isDue(card) ? "今日の復習対象" : `次の復習 ${dayLabel(card.due)}`}">${card.lv}</span>`
+            : `<span class="lv lv-new" data-level="new" title="未練習">–</span>`;
+          const usedButton = card?.lv === 2 ? `<button type="button" class="pill" data-used="${id}">会話で使えた → Lv.3</button>`
+            : card?.lv === 3 && card.undo && card.last === today ? `<button type="button" class="pill used" data-unuse="${id}">Lv.3 を取り消す</button>` : "";
+          const revealButton = ja ? `<button type="button" class="pill reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : "";
+          return `<li class="sentence-row ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
+            ${badge}
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}${revealButton || usedButton ? `<div class="row-actions">${revealButton}${usedButton}</div>` : ""}</div></div>
             <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
           </li>`;
         }).join("");
         if (!rows) return "";
-        const topicVisible = topic.sentences.filter((_, sentenceIndex) => visibleIds.has(`${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`)).length;
+        const topicIds = topic.sentences.map((_, sentenceIndex) => `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`);
+        const topicVisible = topicIds.filter(id => visibleIds.has(id)).length;
+        const topicMastered = topicIds.filter(id => srs.cards[id]?.lv >= 2).length;
         return `<section class="topic" id="${day.date}-topic-${topicIndex + 1}">
-          <div class="topic-head"><span class="topic-no">${topicIndex + 1}</span><h3 class="topic-title">${highlight(topic.title)}</h3><span class="topic-size">${topicVisible} sentences</span></div>
+          <div class="topic-head"><span class="topic-no">${topicIndex + 1}</span><h3 class="topic-title">${highlight(topic.title)}</h3><span class="topic-size">${topicVisible} sentences${topicMastered ? ` · Lv.2+ ${topicMastered}/${topicIds.length}` : ""}</span></div>
           <ol class="sentence-list">${rows}</ol>
         </section>`;
       }).join("");
@@ -477,9 +912,12 @@
       </section>`;
     }
     content.innerHTML = html;
-    result.textContent = `${allSentences.length}文中 ${visible.length}文を表示 · チェック済み ${completed.size}文`;
+    const mastered = allSentences.filter(item => srs.cards[item.id]?.lv >= 2).length;
+    result.textContent = `${allSentences.length}文中 ${visible.length}文を表示 · Lv.2以上 ${mastered}文`;
     empty.style.display = visible.length ? "none" : "block";
+    document.getElementById("stats").innerHTML = `<span class="stat">${allSentences.length} sentences</span><span class="stat">${totalTopics} topics</span><span class="stat">${bank.length} sessions</span><span class="stat">Lv.2以上 ${mastered}</span>`;
     bindRows();
+    renderPracticePanel();
   }
 
   function bindRows() {
@@ -491,29 +929,13 @@
       button.textContent = revealed.has(id) ? "英文を隠す" : "英文を表示";
       button.setAttribute("aria-expanded", revealed.has(id));
     }));
-    document.querySelectorAll("[data-check]").forEach(button => button.addEventListener("click", () => {
-      const id = button.dataset.check;
-      completed.has(id) ? completed.delete(id) : completed.add(id);
-      localStorage.setItem(storageKey, JSON.stringify([...completed]));
-      render();
-    }));
-    document.querySelectorAll("[data-speak]").forEach(button => button.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(button.dataset.speak);
-      const voice = naturalEnglishVoice();
-      if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang || "en-US";
-      utterance.rate = .92;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-      speechSynthesis.speak(utterance);
-    }));
+    document.querySelectorAll("[data-used]").forEach(button => button.addEventListener("click", () => { markUsed(button.dataset.used); render(); }));
+    document.querySelectorAll("[data-unuse]").forEach(button => button.addEventListener("click", () => { undoUsed(button.dataset.unuse); render(); }));
+    document.querySelectorAll("[data-speak]").forEach(button => button.addEventListener("click", () => speak(button.dataset.speak)));
   }
 
-  document.getElementById("stats").innerHTML = `<span class="stat">${allSentences.length} sentences</span><span class="stat">${totalTopics} topics</span><span class="stat">${bank.length} sessions</span>`;
   search.addEventListener("input", event => { state.query = event.target.value; render(); });
-  document.getElementById("hideDone").addEventListener("change", event => { state.hideDone = event.target.checked; render(); });
+  document.getElementById("levelFilter").addEventListener("change", event => { state.level = event.target.value; render(); });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
   document.getElementById("randomBtn").addEventListener("click", () => {
     const pool = allSentences.filter(item => inPeriod(item.date));
@@ -525,6 +947,7 @@
     requestAnimationFrame(() => document.querySelector(`[data-id="${item.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
   });
   document.addEventListener("keydown", event => {
+    if (session) return practiceKeydown(event);
     if (event.key === "/" && document.activeElement !== search) { event.preventDefault(); search.focus(); }
     if (event.key === "Escape" && document.activeElement === search) { search.value = ""; state.query = ""; render(); search.blur(); }
   });
