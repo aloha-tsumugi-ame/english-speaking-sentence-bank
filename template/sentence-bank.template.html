@@ -118,16 +118,18 @@
     .topic-title { margin: 0; font-size: clamp(1.18rem, 2.6vw, 1.52rem); letter-spacing: -.02em; }
     .topic-size { margin-left: auto; color: var(--muted); font-size: .78rem; }
     .sentence-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--paper); box-shadow: var(--shadow); }
-    .sentence-row { display: grid; grid-template-columns: 37px minmax(0, 1fr) 34px; gap: 12px; align-items: start; padding: 14px 15px; border-bottom: 1px solid var(--line); transition: .16s; }
+    .sentence-row { display: grid; grid-template-columns: 37px minmax(0, 1fr) 31px; gap: 12px; align-items: start; padding: 14px 15px; border-bottom: 1px solid var(--line); transition: .16s; }
     .sentence-row:last-child { border-bottom: 0; }
     .sentence-row:hover { background: #f8fbf9; }
-    .lv { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; font-size: .76rem; font-weight: 900; font-variant-numeric: tabular-nums; cursor: default; }
-    .lv-new { border: 1px dashed #c4d0c9; color: #a3ada8; }
-    .lv-0 { background: #fde4d8; color: #b4471a; }
-    .lv-1 { background: #fbefb8; color: #7a6000; }
-    .lv-2 { background: #cfe9da; color: var(--green-dark); }
-    .lv-3 { background: var(--green-dark); color: #fff; }
+    .lv { width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; font-size: .76rem; font-weight: 900; font-variant-numeric: tabular-nums; cursor: pointer; }
+    span.lv { cursor: default; }
+    .lv-0 { border: 1px dashed #c4d0c9; background: #fff; color: #9aa59f; }
+    .lv-1 { background: #fde0dc; color: #b42318; }
+    .lv-2 { background: #feead6; color: #a34a0c; }
+    .lv-3 { background: #dce8fb; color: #1d4f91; }
+    .lv-4 { background: #2e9a68; color: #fff; }
     .lv.due { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--orange); }
+    .c-0 { background: #dfe6e2; fill: #dfe6e2; } .c-1 { background: #e5675a; fill: #e5675a; } .c-2 { background: #f0a050; fill: #f0a050; } .c-3 { background: #4a86d4; fill: #4a86d4; } .c-4 { background: #2e9a68; fill: #2e9a68; }
     .sentence-wrap { min-width: 0; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 5px; align-items: baseline; }
     .sentence-number { color: var(--green); font-size: .78rem; font-weight: 900; }
     .sentence { display: block; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.04rem, 2vw, 1.19rem); font-weight: 600; line-height: 1.45; }
@@ -145,59 +147,133 @@
     .pill.reveal { display: none; }
     .hide-en .has-ja .pill.reveal { display: inline-flex; }
     select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: .8rem; }
-    .practice-panel { margin-top: 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
-    .pp-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
-    .pp-title { margin: 0; font-size: 1.15rem; font-weight: 850; letter-spacing: -.01em; }
-    .pp-summary { margin: 2px 0 0; color: var(--muted); font-size: .84rem; font-weight: 650; }
-    .pp-summary b { color: var(--ink); }
-    .level-bar { display: flex; height: 8px; margin-top: 15px; overflow: hidden; border-radius: 99px; background: #eef2f0; }
+    .row-tools { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .fav { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #b9c3be; font-size: 1rem; line-height: 1; cursor: pointer; }
+    .fav.on { border-color: #f1d27a; background: #fffbea; color: #d69e00; }
+    .row-meta { margin-top: 8px; align-self: center; color: var(--muted); font-size: .74rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    mark.target { padding: 0 .08em; border-radius: 3px; background: #fff1b8; box-shadow: 0 2px 0 #e0b400; color: inherit; }
+    .dash { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 14px; margin-top: 26px; }
+    .dash-card { min-width: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+    .eyebrow { margin: 0; color: var(--green); font-size: .72rem; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .dash-big { margin: 6px 0 0; color: var(--muted); font-size: .95rem; font-weight: 750; }
+    .dash-big b { margin-right: 6px; color: var(--ink); font-size: 2.4rem; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .dash-meta { margin: 6px 0 0; color: var(--muted); font-size: .8rem; font-weight: 650; }
+    .dash-meta b { color: var(--ink); }
+    .dash-menu { margin: 12px 0 0; padding: 0; list-style: none; font-size: .82rem; }
+    .dash-menu li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--line); }
+    .dash-menu li:first-child { border-top: 0; }
+    .dash-menu b { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
+    #practiceBtn { width: 100%; margin-top: 14px; }
+    .dash-note { margin: 8px 0 0; color: var(--muted); font-size: .74rem; }
+    .mastery-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+    .m-tile { padding: 8px 2px; border-radius: 12px; background: #f3f6f4; text-align: center; }
+    .m-tile i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+    .m-tile b { display: block; font-size: 1.2rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .m-tile span { display: block; color: var(--muted); font-size: .62rem; font-weight: 800; }
+    .m-tile small { display: block; color: var(--muted); font-size: .64rem; }
+    .level-bar { display: flex; height: 8px; margin-top: 12px; overflow: hidden; border-radius: 99px; background: #eef2f0; }
     .level-bar i { display: block; height: 100%; }
-    .level-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--muted); font-size: .74rem; font-weight: 700; }
-    .level-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .level-legend i { width: 9px; height: 9px; border-radius: 3px; }
-    .c-new { background: #dfe6e2; } .c-0 { background: #f0a27c; } .c-1 { background: #ecc94b; } .c-2 { background: #5fb88a; } .c-3 { background: var(--green-dark); }
-    .pp-settings { margin-top: 12px; }
-    .pp-settings summary { width: fit-content; color: var(--muted); font-size: .78rem; font-weight: 750; cursor: pointer; }
-    .pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 10px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+    .weak-list { margin: 10px 0 0; padding: 0; list-style: none; }
+    .weak-list li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: .82rem; }
+    .weak-list li:first-child { border-top: 0; }
+    .w-exp { flex: 1; min-width: 0; font-weight: 750; overflow-wrap: anywhere; }
+    .w-exp small { display: block; color: var(--muted); font-size: .72rem; font-weight: 600; }
+    .w-rate { color: #b42318; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .dash-empty { margin: 10px 0 0; color: var(--muted); font-size: .8rem; }
+    .analytics { margin-top: 14px; padding: 14px 20px; }
+    .analytics > summary { width: fit-content; color: var(--ink); font-size: .86rem; font-weight: 850; cursor: pointer; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+    .kpi { padding: 10px 12px; border-radius: 12px; background: #f3f6f4; }
+    .kpi span { color: var(--muted); font-size: .72rem; font-weight: 800; }
+    .kpi b { display: block; font-size: 1.3rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .kpi small { display: block; color: var(--muted); font-size: .68rem; }
+    .an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+    .an-title { margin: 0 0 6px; font-size: .84rem; font-weight: 850; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .chart text { fill: var(--muted); font-size: 9px; font-weight: 700; }
+    .chart text.val { fill: var(--ink); }
+    .month-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .month-table td { padding: 6px 0; border-top: 1px dashed var(--line); }
+    .month-table tr:first-child td { border-top: 0; }
+    .month-table td:last-child { text-align: right; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; color: var(--muted); font-size: .8rem; font-weight: 700; }
     .pp-row label { display: inline-flex; align-items: center; gap: 7px; }
-    .pp-note { margin: 8px 0 0; color: var(--muted); font-size: .74rem; }
+    .pp-note { margin: 8px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.6; }
     body.practicing { overflow: hidden; }
     .practice { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(12,32,23,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
     .practice[hidden] { display: none; }
-    .p-card { width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 22px 22px; border-radius: 22px; background: var(--paper); box-shadow: 0 30px 80px rgba(0,0,0,.25); outline: 0; }
+    .p-card { width: min(680px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px 22px 22px; border-radius: 22px; background: var(--paper); box-shadow: 0 30px 80px rgba(0,0,0,.25); outline: 0; }
     .p-top { display: flex; align-items: center; gap: 12px; }
     .p-count { min-width: 4.2em; color: var(--muted); font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .p-spacer { flex: 1; }
     .p-progress { flex: 1; height: 6px; overflow: hidden; border-radius: 99px; background: #eef2f0; }
     .p-progress i { display: block; width: 0; height: 100%; background: var(--green); transition: width .25s; }
     .p-close { width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); font-size: 1.2rem; line-height: 1; cursor: pointer; }
-    .p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 22px 0 0; color: var(--muted); font-size: .78rem; font-weight: 650; }
+    .p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 20px 0 0; color: var(--muted); font-size: .78rem; font-weight: 650; }
     .p-tag { padding: 2px 9px; border-radius: 99px; background: #eef2f0; color: var(--muted); font-size: .72rem; font-weight: 850; }
-    .p-tag.t-0 { background: #fde4d8; color: #b4471a; } .p-tag.t-1 { background: #fbefb8; color: #7a6000; } .p-tag.t-2 { background: #cfe9da; color: var(--green-dark); } .p-tag.t-3 { background: var(--green-dark); color: #fff; }
+    .p-tag.t-0 { border: 1px dashed #c4d0c9; background: #fff; } .p-tag.t-1 { background: #fde0dc; color: #b42318; } .p-tag.t-2 { background: #feead6; color: #a34a0c; } .p-tag.t-3 { background: #dce8fb; color: #1d4f91; } .p-tag.t-4 { background: #2e9a68; color: #fff; }
     .p-ja { margin: 14px 0 0; font-size: clamp(1.2rem, 3.4vw, 1.55rem); font-weight: 750; line-height: 1.55; }
-    .p-answer { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--green-pale); }
-    .p-en { flex: 1; margin: 0; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.12rem, 3vw, 1.38rem); font-weight: 600; line-height: 1.45; }
+    .p-hints { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .p-hints li { padding: 8px 12px; border-radius: 10px; background: #fff8e6; font-size: .86rem; font-weight: 650; }
+    .p-hints li span { margin-right: 8px; color: #a36a00; font-size: .7rem; font-weight: 850; }
     .p-timer { margin: 14px 0 0; color: var(--muted); font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .p-main { width: 100%; margin-top: 16px; }
-    kbd { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px; font-family: inherit; font-size: .7rem; opacity: .65; }
-    .p-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 16px; }
-    .grade { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; transition: .15s; }
+    .p-actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 16px; }
+    .p-answer { display: flex; align-items: flex-start; gap: 12px; margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--green-pale); }
+    .p-en { flex: 1; margin: 0; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: clamp(1.12rem, 3vw, 1.38rem); font-weight: 600; line-height: 1.5; }
+    .p-answer-tools { display: flex; flex-direction: column; gap: 6px; }
+    .p-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: .68rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    .p-targets { margin-top: 12px; }
+    .p-targets p { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: .88rem; }
+    .p-targets span { color: var(--muted); }
+    .p-origin { margin: 10px 0 0; font-size: .8rem; font-weight: 650; }
+    .p-alt { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; font-size: .82rem; font-weight: 700; cursor: pointer; }
+    .p-alt input { accent-color: var(--green); }
+    kbd { margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 5px; font-family: inherit; font-size: .7rem; opacity: .6; }
+    .p-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .grade { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: left; cursor: pointer; transition: .15s; }
     .grade:hover { transform: translateY(-1px); }
-    .grade kbd { position: absolute; top: 9px; right: 9px; margin: 0; }
-    .g-label { padding-right: 22px; font-size: .88rem; font-weight: 800; line-height: 1.35; }
-    .g-next { color: var(--muted); font-size: .74rem; font-weight: 700; }
-    .grade.g0 { border-color: #f3c3ab; } .grade.g0:hover { background: #fff4ee; }
-    .grade.g1 { border-color: #eedb8c; } .grade.g1:hover { background: #fffbe9; }
-    .grade.g2 { border-color: #9fd3b6; } .grade.g2:hover { background: #effaf4; }
-    .grade.g3 { border-color: var(--green-dark); } .grade.g3:hover { background: var(--green-pale); }
-    .p-hint { margin: 12px 0 0; color: var(--muted); font-size: .76rem; line-height: 1.6; }
+    .grade kbd { position: absolute; top: 8px; right: 8px; margin: 0; }
+    .g-name { font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+    .g-label { font-size: .86rem; font-weight: 800; line-height: 1.35; }
+    .g-next { color: var(--muted); font-size: .72rem; font-weight: 700; }
+    .grade.g1 { border-color: #f1b8b0; } .grade.g1:hover { background: #fff3f1; } .grade.g1 .g-name { color: #b42318; }
+    .grade.g2 { border-color: #f3cfa5; } .grade.g2:hover { background: #fff7ee; } .grade.g2 .g-name { color: #a34a0c; }
+    .grade.g3 { border-color: #b5cdf0; } .grade.g3:hover { background: #f1f6fd; } .grade.g3 .g-name { color: #1d4f91; }
+    .grade.g4 { border-color: #a5d8bf; } .grade.g4:hover { background: #eefaf4; } .grade.g4 .g-name { color: #1f7a50; }
+    .p-hint { margin: 12px 0 0; color: var(--muted); font-size: .74rem; line-height: 1.6; }
     .p-done { padding: 18px 0 4px; text-align: center; }
     .p-done h2 { margin: 0; font-size: 1.5rem; }
     .p-done p { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
-    .p-done-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+    .p-done-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
     .p-done-stats div { padding: 12px 6px; border-radius: 14px; background: #f3f6f4; }
     .p-done-stats b { display: block; font-size: 1.5rem; line-height: 1.2; }
-    .p-done-stats span { color: var(--muted); font-size: .74rem; font-weight: 750; }
+    .p-done-stats span { color: var(--muted); font-size: .74rem; font-weight: 800; }
+    .p-done-stats .r1 span { color: #b42318; } .p-done-stats .r2 span { color: #a34a0c; } .p-done-stats .r3 span { color: #1d4f91; } .p-done-stats .r4 span { color: #1f7a50; }
     .p-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+    .d-head { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+    .d-head .speak { margin-left: auto; }
+    .d-en { margin: 12px 0 0; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: 1.3rem; font-weight: 600; line-height: 1.5; }
+    .d-ja { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+    .d-section { margin-top: 16px; }
+    .d-exp { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 0; font-size: .88rem; }
+    .d-exp span, .d-exp small { color: var(--muted); }
+    .d-origin { margin: 0; font-size: .84rem; font-weight: 650; }
+    .d-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+    .d-stats div { padding: 8px 4px; border-radius: 10px; background: #f3f6f4; text-align: center; }
+    .d-stats b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+    .d-stats span { color: var(--muted); font-size: .68rem; font-weight: 800; }
+    .d-used { margin-top: 12px; }
+    .d-used.on { border-color: var(--green); background: var(--green-pale); color: var(--green-dark); }
+    .d-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    .d-table th, .d-table td { padding: 5px 4px; border-top: 1px dashed var(--line); text-align: left; font-variant-numeric: tabular-nums; }
+    .d-table th { border-top: 0; color: var(--muted); font-weight: 800; }
+    .r-tag { font-weight: 850; } .r-tag.r1 { color: #b42318; } .r-tag.r2 { color: #a34a0c; } .r-tag.r3 { color: #1d4f91; } .r-tag.r4 { color: #1f7a50; }
+    .d-related { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .d-related li { display: flex; align-items: flex-start; gap: 8px; }
+    .d-related .lv { width: 22px; height: 22px; flex: 0 0 auto; font-size: .68rem; }
+    .d-related .link { padding: 0; border: 0; background: none; font-family: ui-serif, Georgia, "Times New Roman", serif; font-size: .95rem; text-align: left; cursor: pointer; }
+    .d-related .link:hover { text-decoration: underline; }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -206,6 +282,10 @@
     footer { padding: 23px 0 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
     .to-top { position: fixed; right: 22px; bottom: 22px; z-index: 25; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 10px 28px rgba(13,80,54,.26); cursor: pointer; opacity: 0; translate: 0 10px; pointer-events: none; transition: .2s; }
     .to-top.show { opacity: 1; translate: 0; pointer-events: auto; }
+    @media (max-width: 960px) {
+      .dash { grid-template-columns: 1fr 1fr; }
+      .dash > .dash-card:first-child { grid-column: 1 / -1; }
+    }
     @media (max-width: 700px) {
       .shell { width: min(100% - 22px, 1020px); }
       .hero { grid-template-columns: 1fr; padding: 42px 0 28px; }
@@ -216,10 +296,15 @@
       .date-block { margin-top: 36px; }
       .sentence-row { grid-template-columns: 31px minmax(0,1fr) 31px; gap: 8px; padding: 13px 11px; }
       .lv { width: 25px; height: 25px; }
+      .dash { grid-template-columns: 1fr; }
+      .an-grid { grid-template-columns: 1fr; }
+      .d-stats { grid-template-columns: repeat(2, 1fr); }
+      .p-actions { grid-template-columns: 1fr; }
+      .p-done-stats { grid-template-columns: repeat(2, 1fr); }
       .practice { place-items: end center; padding: 8px; }
       .p-card { padding: 16px 16px 18px; }
       .p-grades { grid-template-columns: 1fr; }
-      .grade { flex-direction: row; align-items: baseline; justify-content: space-between; }
+      .grade { display: grid; grid-template-columns: 4.2em 1fr auto; align-items: baseline; column-gap: 8px; }
       .p-card kbd { display: none; }
       .g-label { padding-right: 0; }
       .utility { align-items: flex-start; flex-direction: column; }
@@ -228,7 +313,7 @@
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .lv, .speak, .row-actions, .practice-panel, .practice, .to-top, .calendar-card, .month-head { display: none !important; }
+      .toolbar-wrap, .utility, .lv, .row-tools, .row-actions, .dash, .dash-card, .practice, .to-top, .calendar-card, .month-head { display: none !important; }
       .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
@@ -279,46 +364,61 @@
   </div>
 
   <main class="shell">
-    <section class="practice-panel" aria-labelledby="ppTitle">
-      <div class="pp-main">
-        <div>
-          <h2 class="pp-title" id="ppTitle">今日の練習</h2>
-          <p class="pp-summary" id="ppSummary"></p>
-        </div>
-        <button class="btn primary" id="practiceBtn" type="button">練習を始める</button>
+    <section class="dash" id="dashboard" aria-label="ダッシュボード">
+      <div class="dash-card">
+        <p class="eyebrow">Today's Review</p>
+        <div id="dToday"></div>
+        <button class="btn primary" id="practiceBtn" type="button">Start Review →</button>
+        <p class="dash-note" id="dNote"></p>
       </div>
-      <div class="level-bar" id="levelBar" aria-hidden="true"></div>
-      <div class="level-legend" id="levelLegend"></div>
-      <details class="pp-settings">
-        <summary>設定・記録の書き出し</summary>
-        <div class="pp-row">
-          <label>新しい文 <select id="newPerDay">
-            <option value="0">0</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option>
-          </select> 文/日</label>
-          <label>新しい文の順番 <select id="newOrder"><option value="newest">新しい日付から</option><option value="oldest">古い日付から</option></select></label>
-        </div>
-        <div class="pp-row">
-          <button class="btn small" id="exportBtn" type="button">記録を書き出す</button>
-          <button class="btn small" id="importBtn" type="button">記録を読み込む</button>
-          <input id="importFile" type="file" accept="application/json,.json" hidden>
-        </div>
-        <p class="pp-note">記録はこのブラウザに保存されます。別のブラウザや端末、ローカルのファイルと公開ページでは記録が別々なので、移すときは書き出したファイルを読み込んでください（新しい方の記録で統合します）。</p>
-      </details>
+      <div class="dash-card">
+        <p class="eyebrow">Mastery Overview</p>
+        <div id="dMastery"></div>
+      </div>
+      <div class="dash-card">
+        <p class="eyebrow">Weak Expressions</p>
+        <div id="dWeak"></div>
+      </div>
     </section>
+    <details class="dash-card analytics" id="analytics">
+      <summary>Analytics · 成長の記録</summary>
+      <div id="aBody"></div>
+    </details>
+    <details class="dash-card analytics">
+      <summary>設定・記録のバックアップ</summary>
+      <div class="pp-row">
+        <label>新しい英文 <select id="newPerDay">
+          <option value="0">0</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option>
+        </select> 文/日</label>
+        <label>新しい英文の順番 <select id="newOrder"><option value="newest">新しい日付から</option><option value="oldest">古い日付から</option></select></label>
+        <label>復習が <select id="backlogPause"><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="0">（止めない）</option></select> 文以上なら新しい英文を止める</label>
+        <label>1日の目標 <select id="dailyMinutes"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select> 分</label>
+      </div>
+      <div class="pp-row">
+        <button class="btn small" id="exportBtn" type="button">記録を書き出す</button>
+        <button class="btn small" id="importBtn" type="button">記録を読み込む</button>
+        <button class="btn small" id="v1BackupBtn" type="button" hidden>移行前の記録（v1）を書き出す</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="pp-note">学習記録はこのブラウザに保存されます。別のブラウザ・端末や、ローカルのファイルと公開ページでは記録が別々なので、移すときは書き出したファイルを読み込んでください（英文ごとに新しい方の記録で統合し、履歴はまとめます）。定期的に書き出しておくと、ブラウザのデータを消したときにも戻せます。</p>
+    </details>
     <div class="utility">
       <p class="result" id="result" aria-live="polite"></p>
       <div class="toggles">
         <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
         <label class="toggle"><input id="hideEn" type="checkbox"> 英文を隠す（日本語訳だけ表示）</label>
-        <label class="toggle">レベル <select id="levelFilter" aria-label="習得レベルで絞り込み">
+        <label class="toggle">絞り込み <select id="levelFilter" aria-label="習得レベルなどで絞り込み">
           <option value="all">すべて</option>
           <option value="due">今日の復習対象</option>
-          <option value="under2">未練習〜Lv.1</option>
-          <option value="new">未練習</option>
-          <option value="0">Lv.0 未習得</option>
-          <option value="1">Lv.1 想起可能</option>
-          <option value="2">Lv.2 自動化</option>
-          <option value="3">Lv.3 応用可能</option>
+          <option value="under3">まだ自動化していない（Lv.0〜2）</option>
+          <option value="0">Lv.0 New 未学習</option>
+          <option value="1">Lv.1 Learning 学習中</option>
+          <option value="2">Lv.2 Recall 想起可能</option>
+          <option value="3">Lv.3 Automatic 自動化</option>
+          <option value="4">Lv.4 Active 実践可能</option>
+          <option value="weak">苦手表現を含む</option>
+          <option value="fav">お気に入り</option>
+          <option value="used">会話で使えた</option>
         </select></label>
       </div>
     </div>
@@ -334,17 +434,36 @@
       <div id="pBody" aria-live="polite"></div>
     </div>
   </div>
+  <div class="practice" id="detail" hidden>
+    <div class="p-card" role="dialog" aria-modal="true" aria-label="英文の詳細" tabindex="-1">
+      <div class="p-top"><span class="p-count">英文の詳細</span><span class="p-spacer"></span><button type="button" class="p-close" id="dClose" aria-label="閉じる">×</button></div>
+      <div id="dBody"></div>
+    </div>
+  </div>
 
   <script>
   const bank = __SENTENCE_BANK_DATA__;
 
   const state = { month: "all", date: "all", query: "", level: "all" };
+  const expressionData = __EXPRESSION_DATA__;
   const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
     id: `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`,
     date: day.date, topic: topic.title, topicIndex, number, text, ja: ja || ""
   }))));
   allSentences.forEach((item, index) => { item.order = index; });
   const itemById = new Map(allSentences.map(item => [item.id, item]));
+  // Target expressions (data/expressions.json): each sentence links to expressions with the matching part of the sentence.
+  const sentencesByExpression = new Map();
+  for (const item of allSentences) {
+    item.exps = (expressionData.sentences[item.id] || [])
+      .filter(([expressionId]) => expressionData.expressions[expressionId])
+      .map(([expressionId, span]) => ({ id: expressionId, span, ...expressionData.expressions[expressionId] }));
+    item.expText = item.exps.map(exp => `${exp.expression} ${exp.meaning}`).join(" ");
+    for (const exp of item.exps) {
+      if (!sentencesByExpression.has(exp.id)) sentencesByExpression.set(exp.id, []);
+      sentencesByExpression.get(exp.id).push(item.id);
+    }
+  }
   const showJaKey = "english-sentence-bank-show-ja-v1";
   const showJaInput = document.getElementById("showJa");
   try { showJaInput.checked = localStorage.getItem(showJaKey) !== "0"; } catch (error) {}
@@ -415,12 +534,26 @@
     return safe.replace(new RegExp(`(${escaped})`, "gi"), "<mark>$1</mark>");
   }
 
+  function matchesLevel(item, weak) {
+    const card = srs.cards[item.id];
+    switch (state.level) {
+      case "all": return true;
+      case "due": return isDueCard(card);
+      case "under3": return (card?.lv ?? 0) < 3;
+      case "weak": return item.exps.some(exp => weak.has(exp.id));
+      case "fav": return isFav(item.id);
+      case "used": return !!srs.used[item.id];
+      default: return (card?.lv ?? 0) === +state.level;
+    }
+  }
+
   function visibleItems() {
     const q = normalize(state.query.trim());
+    const weak = state.level === "weak" ? new Set(weakExpressions().map(exp => exp.id)) : null;
     return allSentences.filter(item =>
       inPeriod(item.date) &&
-      (!q || normalize(item.text + " " + item.topic + " " + item.ja).includes(q)) &&
-      matchesLevel(item)
+      (!q || normalize(item.text + " " + item.topic + " " + item.ja + " " + item.expText).includes(q)) &&
+      matchesLevel(item, weak)
     );
   }
 
@@ -478,120 +611,423 @@
   const studied = new Set(studiedDates);
   let calMonth = thisMonth;
 
-  // ---------- spaced repetition: Japanese → English recall, Anki-like ----------
-  // Lv.0 未習得 / Lv.1 想起可能 / Lv.2 自動化 / Lv.3 応用可能.
-  // The interval grows while a card keeps getting the same answer, so mastered sentences come back less often.
-  const srsIntervals = [[1], [3, 6, 10], [7, 14, 28, 60], [30, 60, 120, 180]];
-  const levelNames = ["未習得", "想起可能", "自動化", "応用可能"];
-  const srsKey = "english-sentence-bank-srs-v1";
-  const legacyCheckKey = "english-sentence-bank-completed-v1";
-  const defaultSettings = { newPerDay: 10, newOrder: "newest" };
+  // ---------- learning records: levels, reviews and spaced repetition ----------
+  // Lv.0 New / Lv.1 Learning / Lv.2 Recall / Lv.3 Automatic / Lv.4 Active
+  const LEVELS = [
+    { name: "New", ja: "未学習" },
+    { name: "Learning", ja: "学習中" },
+    { name: "Recall", ja: "想起可能" },
+    { name: "Automatic", ja: "自動化" },
+    { name: "Active", ja: "実践可能" },
+  ];
+  const RATINGS = [
+    null,
+    { name: "Again", ja: "言えなかった" },
+    { name: "Hard", ja: "考えれば言えた" },
+    { name: "Good", ja: "自力で言えた" },
+    { name: "Easy", ja: "即座に言えた" },
+  ];
+  // Days until the next review, by the current level (row) and the rating (Again, Hard, Good, Easy).
+  // 0 = once more in this session 10 minutes later, and again tomorrow.
+  const srsIntervals = [
+    [0, 1, 2, 4],    // Lv.0 New
+    [0, 1, 3, 5],    // Lv.1 Learning
+    [0, 2, 5, 10],   // Lv.2 Recall
+    [1, 3, 14, 30],  // Lv.3 Automatic
+    [1, 7, 30, 60],  // Lv.4 Active
+  ];
+  const RELEARN_MS = 10 * 60 * 1000;
+  const MAX_RELEARN = 3;        // times one sentence can come back on the same day after Again
+  const MAX_INTERVAL = 180;
+  const STORE_KEY = "english-sentence-bank-srs-v2";
+  const V1_KEY = "english-sentence-bank-srs-v1";
+  const V1_BACKUP_KEY = "english-sentence-bank-srs-v1-backup";
+  const LEGACY_CHECK_KEY = "english-sentence-bank-completed-v1";
+  const defaultSettings = { newPerDay: 5, newOrder: "newest", backlogPause: 50, dailyMinutes: 20 };
   const addDays = (date, days) => fromUTC(toUTC(date) + days * DAY_MS);
-  const intervalFor = (lv, step) => srsIntervals[lv][Math.min(step, srsIntervals[lv].length - 1)];
-  const daysLabel = days => days === 1 ? "明日" : `${days}日後`;
-  let srs = loadSrs();
+  const intervalLabel = days => days === 0 ? "10分後" : days === 1 ? "明日" : `${days}日後`;
+  const round1 = value => value == null ? null : Math.round(value * 10) / 10;
+  const readStorage = key => { try { return localStorage.getItem(key); } catch (error) { return null; } };
+  const parseJSON = text => { try { return JSON.parse(text); } catch (error) { return null; } };
+  const blankStore = () => ({ version: 2, cards: {}, log: [], favorites: [], used: {}, dayStart: {}, settings: { ...defaultSettings } });
+  // Answers that decide the schedule: not the extra in-session repetitions after Again, not same-day repeats.
+  const countsForSchedule = entry => entry.r != null && entry.mode !== "relearn" && entry.mode !== "repeat";
+  const isSuccess = entry => entry.r >= 3 && !entry.hint && !entry.alt;
+  let srs = loadStore();
 
-  function loadSrs() {
-    let data = null;
-    try { data = JSON.parse(localStorage.getItem(srsKey) || "null"); } catch (error) {}
-    if (!data || typeof data !== "object") data = {};
-    data.cards = data.cards && typeof data.cards === "object" ? data.cards : {};
-    data.log = data.log && typeof data.log === "object" ? data.log : {};
-    data.settings = { ...defaultSettings, ...(data.settings || {}) };
-    if (!data.migrated) {
-      // Sentences checked as "習得済み" in the old version start at Lv.1 and come back for review in 3 days.
-      let legacy = [];
-      try { legacy = JSON.parse(localStorage.getItem(legacyCheckKey) || "[]"); } catch (error) {}
+  function normalizeStore(store) {
+    const fresh = blankStore();
+    return {
+      ...fresh, ...store,
+      cards: store.cards && typeof store.cards === "object" ? store.cards : {},
+      log: Array.isArray(store.log) ? store.log : [],
+      favorites: Array.isArray(store.favorites) ? store.favorites : [],
+      used: store.used && typeof store.used === "object" ? store.used : {},
+      dayStart: store.dayStart && typeof store.dayStart === "object" ? store.dayStart : {},
+      settings: { ...fresh.settings, ...(store.settings || {}) },
+    };
+  }
+  function loadStore() {
+    const saved = parseJSON(readStorage(STORE_KEY));
+    if (saved && saved.version === 2) return normalizeStore(saved);
+    let store = blankStore();
+    const v1Raw = readStorage(V1_KEY);
+    const v1 = parseJSON(v1Raw);
+    if (v1) {
+      // Keep an untouched copy of the previous records before converting them.
+      try { if (!localStorage.getItem(V1_BACKUP_KEY)) localStorage.setItem(V1_BACKUP_KEY, v1Raw); } catch (error) {}
+      store = migrateV1(v1);
+      store.migratedFrom = "v1";
+    } else {
+      // Sentences checked as "習得済み" in the first version start at Lv.2 and come back in 3 days.
+      const legacy = parseJSON(readStorage(LEGACY_CHECK_KEY));
       for (const id of Array.isArray(legacy) ? legacy : []) {
-        if (itemById.has(id) && !data.cards[id]) data.cards[id] = { lv: 1, step: 0, due: addDays(today, 3), last: null, n: 0, h: [] };
+        if (itemById.has(id)) store.cards[id] = { lv: 2, due: addDays(today, 3), ivl: 3, reps: 0, lapses: 0, last: null };
       }
-      data.migrated = true;
-      try { localStorage.setItem(srsKey, JSON.stringify(data)); } catch (error) {}
+      if (Array.isArray(legacy) && legacy.length) store.migratedFrom = "checks";
     }
-    return data;
+    writeStore(store);
+    return store;
   }
-  function saveSrs() { try { localStorage.setItem(srsKey, JSON.stringify(srs)); } catch (error) {} }
-  const snapshot = card => card ? { lv: card.lv, step: card.step, due: card.due, last: card.last, n: card.n } : null;
-  // The state before today's first answer: answering a card again on the same day replaces the earlier answer.
-  const baseOf = card => !card ? null : card.last === today ? (card.prev ?? null) : snapshot(card);
-  const isDue = card => !!card && card.due <= today;
+  function writeStore(store) { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (error) {} }
+  const saveStore = () => writeStore(srs);
 
-  function nextState(id, grade) {
-    const base = baseOf(srs.cards[id]);
-    let lv, step;
-    if (grade === 2 && base?.lv === 3) { lv = 3; step = base.step + 1; }   // Lv.3 stays while it is said instantly
-    else { lv = grade; step = base?.lv === grade ? base.step + 1 : 0; }
-    const days = intervalFor(lv, step);
-    return { lv, step, days, due: addDays(today, days), base };
-  }
-  function gradeCard(id, grade, seconds) {
-    const card = srs.cards[id];
-    const next = nextState(id, grade);
-    const entry = srs.log[today] || (srs.log[today] = { reviewed: 0, fresh: 0 });
-    if (card?.last !== today) { entry.reviewed++; if (!next.base) entry.fresh++; }
-    const history = (card?.h || []).filter(([date]) => date !== today).concat([[today, grade, seconds]]).slice(-30);
-    srs.cards[id] = { lv: next.lv, step: next.step, due: next.due, last: today, n: (next.base?.n || 0) + 1, h: history, prev: next.base };
-    saveSrs();
-    return next;
-  }
-  // "会話で使えた": Lv.2 → Lv.3. Can be undone on the same day.
-  function markUsed(id) {
-    const card = srs.cards[id];
-    if (card?.lv !== 2) return;
-    srs.cards[id] = { lv: 3, step: 0, due: addDays(today, srsIntervals[3][0]), last: today, n: card.n, h: [...(card.h || []), [today, 3, null]].slice(-30), prev: baseOf(card), undo: { ...card } };
-    saveSrs();
-  }
-  function undoUsed(id) {
-    const card = srs.cards[id];
-    if (card?.undo) { srs.cards[id] = card.undo; saveSrs(); }
+  // v1 (3 grades, levels 0–3) → v2: answers are replayed under the new rules, so levels follow the new criteria.
+  function migrateV1(v1) {
+    const store = blankStore();
+    const settings = v1.settings || {};
+    if (Number.isInteger(settings.newPerDay) && settings.newPerDay !== 10) store.settings.newPerDay = settings.newPerDay;
+    if (settings.newOrder === "oldest") store.settings.newOrder = "oldest";
+    const ratingOf = [1, 3, 4];   // 言えなかった → Again, 時間をかければ言えた → Good, すぐ言えた → Easy
+    const events = [];
+    for (const [id, card] of Object.entries(v1.cards || {})) {
+      if (!itemById.has(id) || !card) continue;
+      const history = Array.isArray(card.h) ? card.h.filter(Array.isArray) : [];
+      if (!history.length) {
+        store.cards[id] = { lv: Math.min(4, (card.lv ?? 0) + 1), due: card.due || addDays(today, 3), ivl: 3, reps: 0, lapses: 0, last: null };
+        continue;
+      }
+      history.forEach(([date, grade, seconds], order) => events.push({ id, date, grade, seconds, order }));
+    }
+    events.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order);
+    for (const event of events) {
+      if (event.grade === 3) addUse(store, event.id, event.date, `${event.date}T12:00:00`);
+      else applyAnswer(store, event.id, ratingOf[event.grade] ?? 1, { date: event.date, at: `${event.date}T12:00:00`, mode: "migrated", sec: event.seconds ?? null });
+    }
+    return store;
   }
 
-  function matchesLevel(item) {
-    const card = srs.cards[item.id];
-    switch (state.level) {
-      case "all": return true;
-      case "due": return isDue(card);
-      case "new": return !card;
-      case "under2": return !card || card.lv < 2;
-      default: return !!card && card.lv === +state.level;
+  // The first answer of each earlier day for one sentence (used for the Lv.2 → Lv.3 condition).
+  function dayFirstAnswers(store, id, beforeDate) {
+    const byDay = new Map();
+    for (const entry of store.log) {
+      if (entry.id === id && countsForSchedule(entry) && entry.d < beforeDate && !byDay.has(entry.d)) byDay.set(entry.d, entry);
+    }
+    return [...byDay.values()];
+  }
+
+  function computeNext(store, id, rating, options) {
+    const date = options.date;
+    const card = store.cards[id];
+    const from = card ? card.lv : 0;
+    if (options.mode === "relearn" || card?.last === date) return { from, lv: from, days: null, same: true };
+    const success = rating >= 3 && !options.hint && !options.alt;
+    // A hint or a different expression: the answer counts, but it is scheduled like Hard and never promotes.
+    const effective = rating >= 3 && !success ? 2 : rating;
+    let lv = from;
+    if (rating === 1) lv = Math.max(1, from - 1);              // Lv.0→1, 1→1, 2→1, 3→2, 4→3
+    else if (from <= 1) lv = success ? 2 : 1;
+    else if (from === 2 && success) {
+      // Lv.3 needs success on 3 different days in a row (no hints), at least 2 of them Easy.
+      const lastThree = [...dayFirstAnswers(store, id, date), { r: rating, hint: options.hint, alt: options.alt }].slice(-3);
+      if (lastThree.length === 3 && lastThree.every(isSuccess) && lastThree.filter(entry => entry.r === 4).length >= 2) lv = 3;
+    }
+    if (lv === 3 && store.used[id]?.length) lv = 4;           // already used in a real conversation
+    let days = srsIntervals[from][effective - 1];
+    if (from >= 3 && effective >= 3) days = Math.max(days, Math.round((card?.ivl || 0) * (effective === 4 ? 2 : 1.5)));
+    return { from, lv, days: Math.min(days, MAX_INTERVAL) };
+  }
+
+  function applyAnswer(store, id, rating, options) {
+    const next = computeNext(store, id, rating, options);
+    const previous = store.cards[id];
+    const card = previous ? { ...previous } : { lv: 0, due: options.date, ivl: 0, reps: 0, lapses: 0, last: null };
+    const at = options.at || new Date().toISOString();
+    const mode = next.same ? (options.mode === "relearn" ? "relearn" : "repeat") : !previous ? "new" : (options.mode || "review");
+    if (next.same) {
+      if (mode === "relearn") {
+        card.relearnCount = (card.relearnCount || 0) + 1;
+        card.relearnAt = rating === 1 && card.relearnCount < MAX_RELEARN ? Date.parse(at) + RELEARN_MS : null;
+      }
+    } else {
+      card.lv = next.lv;
+      card.ivl = Math.max(1, next.days);
+      card.due = addDays(options.date, card.ivl);
+      card.relearnAt = next.days === 0 ? Date.parse(at) + RELEARN_MS : null;
+      card.relearnCount = 0;
+      card.last = options.date;
+      card.reps = (card.reps || 0) + 1;
+      if (rating === 1 && next.from >= 2) card.lapses = (card.lapses || 0) + 1;
+    }
+    store.cards[id] = card;
+    const entry = { id, at, d: options.date, mode, r: rating, hint: options.hint || 0, alt: !!options.alt, sec: options.sec ?? null, total: options.total ?? null, from: next.from, to: card.lv };
+    store.log.push(entry);
+    return entry;
+  }
+
+  // "実際の英会話で使えた": recorded for any sentence; promotes Lv.3 → Lv.4 (now or when it reaches Lv.3).
+  function addUse(store, id, date, at = new Date().toISOString()) {
+    const dates = store.used[id] || (store.used[id] = []);
+    if (!dates.includes(date)) dates.push(date);
+    const card = store.cards[id];
+    if (card?.lv === 3) {
+      card.lv = 4;
+      store.log.push({ id, at, d: date, mode: "used", r: null, from: 3, to: 4 });
+    }
+  }
+  function removeUse(store, id, date) {
+    const dates = (store.used[id] || []).filter(day => day !== date);
+    if (dates.length) store.used[id] = dates; else delete store.used[id];
+    const index = store.log.findLastIndex(entry => entry.id === id && entry.mode === "used" && entry.d === date);
+    if (index >= 0) {
+      store.log.splice(index, 1);
+      if (store.cards[id]?.lv === 4 && !store.used[id]) store.cards[id].lv = 3;
     }
   }
 
-  // Only sentences with a Japanese translation can be practiced (the translation is the prompt).
-  const practicePool = () => allSentences.filter(item => item.ja && inPeriod(item.date));
+  const isFav = id => srs.favorites.includes(id);
+  function toggleFav(id) {
+    srs.favorites = isFav(id) ? srs.favorites.filter(other => other !== id) : [...srs.favorites, id];
+    saveStore();
+  }
+  const isDueCard = card => !!card && (card.last === today ? !!card.relearnAt : card.due <= today);
+
   function shuffle(list) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     return list;
   }
-  const dueItems = pool => shuffle(pool.filter(item => isDue(srs.cards[item.id])));
-  function freshItems(pool) {
-    const items = pool.filter(item => !srs.cards[item.id]);
-    // Keep the conversation order inside a session; "newest" starts from the latest session.
-    if (srs.settings.newOrder === "newest") items.sort((a, b) => a.date === b.date ? a.order - b.order : a.date < b.date ? 1 : -1);
-    return items;
-  }
-  const freshLeft = () => Math.max(0, srs.settings.newPerDay - (srs.log[today]?.fresh || 0));
-  const levelOfAll = items => items.reduce((counts, item) => { const card = srs.cards[item.id]; counts[card ? card.lv : "new"]++; return counts; }, { new: 0, 0: 0, 1: 0, 2: 0, 3: 0 });
 
-  function renderPracticePanel() {
-    const pool = practicePool();
-    const due = pool.filter(item => isDue(srs.cards[item.id])).length;
-    const fresh = Math.min(freshLeft(), freshItems(pool).length);
-    const scope = state.date !== "all" ? dayLabel(state.date) : state.month !== "all" ? monthLabel(state.month) : "すべての日付";
-    const doneToday = srs.log[today]?.reviewed || 0;
-    document.getElementById("ppSummary").innerHTML = `復習 <b>${due}</b>文 · 新しい文 <b>${fresh}</b>文 · 対象: ${scope}${doneToday ? ` · 今日は${doneToday}文練習済み` : ""}`;
+  // Expressions answered at least 3 times whose recent (last 10) unaided success rate is below 60%.
+  function weakExpressions() {
+    const recent = new Map();
+    for (const entry of srs.log) {
+      if (!countsForSchedule(entry)) continue;
+      for (const exp of itemById.get(entry.id)?.exps || []) {
+        const list = recent.get(exp.id) || [];
+        list.push(isSuccess(entry));
+        if (list.length > 10) list.shift();
+        recent.set(exp.id, list);
+      }
+    }
+    return [...recent]
+      .map(([id, list]) => ({ id, attempts: list.length, rate: list.filter(Boolean).length / list.length, ...expressionData.expressions[id] }))
+      .filter(exp => exp.expression && exp.attempts >= 3 && exp.rate < .6)
+      .sort((a, b) => a.rate - b.rate || b.attempts - a.attempts);
+  }
+
+  // Only sentences with a Japanese translation can be practiced (the translation is the prompt).
+  const practicePool = () => allSentences.filter(item => item.ja && inPeriod(item.date));
+  function reviewPlan(pool = practicePool()) {
+    const relearn = [], overdue = [], dueToday = [], fresh = [];
+    for (const item of pool) {
+      const card = srs.cards[item.id];
+      if (!card) fresh.push(item);
+      else if (card.last === today) { if (card.relearnAt) relearn.push(item); }
+      else if (card.due < today) overdue.push(item);
+      else if (card.due === today) dueToday.push(item);
+    }
+    const weak = new Set(weakExpressions().map(exp => exp.id));
+    const weakFirst = list => [...list.filter(item => item.exps.some(exp => weak.has(exp.id))), ...list.filter(item => !item.exps.some(exp => weak.has(exp.id)))];
+    shuffle(overdue).sort((a, b) => srs.cards[a.id].due < srs.cards[b.id].due ? -1 : srs.cards[a.id].due > srs.cards[b.id].due ? 1 : 0);
+    if (srs.settings.newOrder === "newest") fresh.sort((a, b) => a.date === b.date ? a.order - b.order : a.date < b.date ? 1 : -1);
+    const backlog = overdue.length + dueToday.length;
+    const newToday = srs.log.filter(entry => entry.d === today && entry.mode === "new").length;
+    const paused = srs.settings.backlogPause > 0 && backlog >= srs.settings.backlogPause;
+    const newCount = paused ? 0 : Math.max(0, srs.settings.newPerDay - newToday);
+    return { relearn, overdue: weakFirst(overdue), dueToday: weakFirst(shuffle(dueToday)), fresh: fresh.slice(0, newCount), freshAll: fresh, paused, backlog };
+  }
+
+  function averageSeconds() {
+    const times = srs.log.filter(entry => entry.total > 0).slice(-200).map(entry => entry.total);
+    if (times.length < 5) return 30;
+    return Math.min(120, Math.max(10, times.reduce((sum, value) => sum + value, 0) / times.length));
+  }
+  function practiceDays() {
+    const days = new Map();
+    for (const entry of srs.log) if (countsForSchedule(entry)) days.set(entry.d, (days.get(entry.d) || 0) + 1);
+    return days;
+  }
+  function practiceStreak(days = practiceDays()) {
+    const start = days.has(today) ? today : addDays(today, -1);
+    let streak = 0;
+    while (days.has(addDays(start, -streak))) streak++;
+    return streak;
+  }
+  function answerStats() {
+    const stats = new Map();
+    for (const entry of srs.log) {
+      if (!countsForSchedule(entry)) continue;
+      const stat = stats.get(entry.id) || { n: 0, success: 0 };
+      stat.n++;
+      if (isSuccess(entry)) stat.success++;
+      stats.set(entry.id, stat);
+    }
+    return stats;
+  }
+  const levelOf = id => srs.cards[id]?.lv ?? 0;
+  const pct = (part, whole) => whole ? `${Math.round(part / whole * 100)}%` : "—";
+
+  // Highlight the target expressions inside an English sentence.
+  function markTargets(text, exps) {
+    // Overlapping parts (e.g. "The best I can do is push" + "push it back into place") are merged into one mark.
+    const ranges = [];
+    for (const exp of exps) {
+      const index = text.indexOf(exp.span);
+      if (index >= 0) ranges.push([index, index + exp.span.length]);
+    }
+    ranges.sort((a, b) => a[0] - b[0]);
+    for (let i = ranges.length - 1; i > 0; i--) {
+      if (ranges[i][0] <= ranges[i - 1][1]) { ranges[i - 1][1] = Math.max(ranges[i - 1][1], ranges[i][1]); ranges.splice(i, 1); }
+    }
+    let html = "", cursor = 0;
+    for (const [start, end] of ranges) {
+      html += escapeHtml(text.slice(cursor, start)) + `<mark class="target">${escapeHtml(text.slice(start, end))}</mark>`;
+      cursor = end;
+    }
+    return html + escapeHtml(text.slice(cursor));
+  }
+  function hintsFor(item) {
+    const hints = [];
+    if (item.exps.length) {
+      hints.push(`「${item.exps.map(exp => exp.meaning).join("」「")}」という表現を使う`);
+      hints.push(item.exps.map(exp => exp.expression).join(" / "));
+    }
+    const words = item.text.split(/\s+/);
+    const count = Math.max(1, Math.min(words.length - 1, Math.ceil(words.length * .4)));
+    hints.push(`${words.slice(0, count).join(" ")} ...`);
+    return hints;
+  }
+
+  // ---------- dashboard & analytics ----------
+  const scopeLabel = () => state.date !== "all" ? dayLabel(state.date) : state.month !== "all" ? monthLabel(state.month) : "すべての日付";
+  function renderDashboard() {
+    if (!srs.dayStart[today]) {
+      const whole = reviewPlan(allSentences.filter(item => item.ja));
+      srs.dayStart[today] = whole.overdue.length + whole.dueToday.length;
+      saveStore();
+    }
+    const plan = reviewPlan();
+    const total = plan.relearn.length + plan.overdue.length + plan.dueToday.length + plan.fresh.length;
+    const seconds = averageSeconds();
+    const minutes = count => count ? Math.max(1, Math.round(count * seconds / 60)) : 0;
+    const days = practiceDays();
+    const streak = practiceStreak(days);
+    const todayMinutes = Math.round(srs.log.filter(entry => entry.d === today && entry.total > 0).reduce((sum, entry) => sum + entry.total, 0) / 60);
+    const menu = [
+      ["c-1", "再学習（Again）", plan.relearn.length],
+      ["c-2", "復習期限を過ぎた英文", plan.overdue.length],
+      ["c-3", "今日が復習期限の英文", plan.dueToday.length],
+      ["c-0", "新しい英文", plan.fresh.length],
+    ];
+    document.getElementById("dToday").innerHTML = `
+      <p class="dash-big"><b>${total}</b>sentences</p>
+      <p class="dash-meta">推定 ${minutes(total)}分 · ${streak ? `練習 ${streak}日連続` : "今日から練習を始めよう"} · 今日 ${todayMinutes}/${srs.settings.dailyMinutes}分</p>
+      <ul class="dash-menu">${menu.map(([color, label, count]) => `<li><i class="dot ${color}"></i>${label}<b>${count}文</b></li>`).join("")}</ul>`;
     const button = document.getElementById("practiceBtn");
-    button.disabled = !(due + fresh);
-    button.textContent = due + fresh ? `練習を始める（${due + fresh}文）` : "今日の分は完了";
+    button.disabled = !total;
+    button.textContent = total ? "Start Review →" : "今日の復習は完了";
+    const notes = [`対象: ${scopeLabel()}`];
+    if (plan.paused) notes.push(`復習が${plan.backlog}文溜まっているので、新しい英文を止めています`);
+    else if (!plan.fresh.length && plan.freshAll.length) notes.push("今日の新しい英文は上限に達しました");
+    document.getElementById("dNote").textContent = notes.join(" · ");
+
     const items = allSentences.filter(item => inPeriod(item.date));
-    const counts = levelOfAll(items);
-    const keys = ["3", "2", "1", "0", "new"];
-    const label = key => key === "new" ? "未練習" : `Lv.${key} ${levelNames[key]}`;
-    document.getElementById("levelBar").innerHTML = keys.map(key => counts[key] ? `<i class="c-${key}" style="width:${counts[key] / items.length * 100}%"></i>` : "").join("");
-    document.getElementById("levelLegend").innerHTML = keys.map(key => `<span><i class="c-${key}"></i>${label(key)} ${counts[key]}</span>`).join("");
+    const counts = [0, 0, 0, 0, 0];
+    for (const item of items) counts[levelOf(item.id)]++;
+    document.getElementById("dMastery").innerHTML = `
+      <div class="mastery-grid">${counts.map((count, lv) => `<div class="m-tile"><i class="c-${lv}"></i><b>${count}</b><span>${LEVELS[lv].name}</span><small>${pct(count, items.length)}</small></div>`).join("")}</div>
+      <div class="level-bar" aria-hidden="true">${[4, 3, 2, 1, 0].map(lv => counts[lv] ? `<i class="c-${lv}" style="width:${counts[lv] / items.length * 100}%"></i>` : "").join("")}</div>
+      <p class="dash-meta">自動化済み（Lv.3以上） <b>${counts[3] + counts[4]}</b>文 · 対象: ${scopeLabel()}</p>`;
+
+    const weak = weakExpressions().slice(0, 5);
+    document.getElementById("dWeak").innerHTML = weak.length
+      ? `<ul class="weak-list">${weak.map(exp => `<li><span class="w-exp">${escapeHtml(exp.expression)}<small>${escapeHtml(exp.meaning)}</small></span><span class="w-rate">${Math.round(exp.rate * 100)}%</span><button type="button" class="btn small" data-weak="${exp.id}">復習</button></li>`).join("")}</ul>`
+      : `<p class="dash-empty">3回以上練習した表現のうち、直近の自力回答率が60%未満のものをここに表示します。</p>`;
+    renderAnalytics();
   }
 
-  // ---------- practice mode ----------
+  function renderAnalytics() {
+    if (!document.getElementById("analytics").open) return;
+    const answers = srs.log.filter(countsForSchedule);
+    const cards = Object.entries(srs.cards).filter(([id]) => itemById.has(id)).map(([, card]) => card);
+    const practiced = cards.filter(card => card.lv >= 1).length;
+    const automatic = cards.filter(card => card.lv >= 3).length;
+    const active = cards.filter(card => card.lv === 4).length;
+    const usedIds = Object.keys(srs.used).filter(id => itemById.has(id));
+    const usedExpressions = new Set(usedIds.flatMap(id => itemById.get(id).exps.map(exp => exp.id)));
+    const reviewedToday = answers.filter(entry => entry.d === today && entry.mode !== "new").length;
+    const dayStart = srs.dayStart[today] || 0;
+    const expressionIds = Object.keys(expressionData.expressions);
+    const masteredExpressions = expressionIds.filter(id => (sentencesByExpression.get(id) || []).every(sentenceId => levelOf(sentenceId) >= 3)).length;
+    const kpis = [
+      ["自動化率", pct(automatic, practiced), `Lv.3以上 ${automatic} / 学習済み ${practiced}文`],
+      ["実践可能率", pct(active, practiced), `Lv.4 ${active}文`],
+      ["自力回答率", pct(answers.filter(isSuccess).length, answers.length), "ヒントなしの Good・Easy"],
+      ["即答率", pct(answers.filter(entry => entry.r === 4 && isSuccess(entry)).length, answers.length), "Easy の割合"],
+      ["別の表現で言えた", `${answers.filter(entry => entry.alt).length}回`, "意味は伝わった回答"],
+      ["会話で使えた表現", `${usedExpressions.size}種類`, `${usedIds.length}文`],
+      ["今日の復習消化率", dayStart ? pct(Math.min(reviewedToday, dayStart), dayStart) : "—", `朝の時点の期限 ${dayStart}文`],
+      ["自動化した表現", `${masteredExpressions}/${expressionIds.length}`, "全文が Lv.3以上の表現"],
+    ];
+    document.getElementById("aBody").innerHTML = `
+      <div class="kpis">${kpis.map(([label, value, note]) => `<div class="kpi"><span>${label}</span><b>${value}</b><small>${note}</small></div>`).join("")}</div>
+      <div class="an-grid">
+        <div class="chart"><p class="an-title">自動化済み（Lv.3以上）の英文数 · 週ごと</p>${trendChart()}</div>
+        <div><p class="an-title">${monthLabel(thisMonth)}の成果</p>${monthTable()}</div>
+      </div>`;
+  }
+
+  function trendChart() {
+    const weekEnd = addDays(today, (7 - new Date(toUTC(today)).getUTCDay()) % 7);   // this Sunday
+    const ends = Array.from({ length: 8 }, (_, index) => addDays(weekEnd, -7 * (7 - index)));
+    const entries = [...srs.log].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+    const level = new Map();
+    let cursor = 0;
+    const values = ends.map(end => {
+      while (cursor < entries.length && entries[cursor].d <= end) { level.set(entries[cursor].id, entries[cursor].to); cursor++; }
+      return [...level.values()].filter(lv => lv >= 3).length;
+    });
+    const width = 320, height = 150, top = 16, bottom = 20, step = (width - 8) / ends.length;
+    const max = Math.max(5, ...values);
+    const bars = values.map((value, index) => {
+      const barHeight = (height - top - bottom) * value / max;
+      const x = 4 + index * step + step * .2;
+      const y = height - bottom - barHeight;
+      return `<rect x="${x}" y="${y}" width="${step * .6}" height="${Math.max(barHeight, value ? 2 : 0)}" rx="3" class="c-3"></rect>
+        <text class="val" x="${x + step * .3}" y="${y - 4}" text-anchor="middle">${value}</text>
+        <text x="${x + step * .3}" y="${height - 6}" text-anchor="middle">${dayLabel(ends[index])}</text>`;
+    }).join("");
+    const note = values.some(Boolean) ? "" : `<p class="dash-empty">Lv.3（自動化）に上がった英文が出ると、ここに週ごとの推移が表示されます。</p>`;
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="週ごとの自動化済み英文数: ${values.join(", ")}">${bars}</svg>${note}`;
+  }
+
+  function monthTable() {
+    const entries = srs.log.filter(entry => entry.d.startsWith(thisMonth));
+    const reached = level => new Set(entries.filter(entry => entry.to >= level && levelOf(entry.id) >= level).map(entry => entry.id)).size;
+    const usedThisMonth = Object.entries(srs.used).filter(([id, dates]) => itemById.has(id) && dates.some(date => date.startsWith(thisMonth))).map(([id]) => id);
+    const rows = [
+      ["登録した英文（累計）", `${allSentences.length}文`],
+      ["今月練習した英文", `${new Set(entries.filter(countsForSchedule).map(entry => entry.id)).size}文`],
+      ["自力で言えるようになった（Lv.2以上）", `${reached(2)}文`],
+      ["即座に言えるようになった（Lv.3以上）", `${reached(3)}文`],
+      ["別の状況でも使えた（Lv.4）", `${reached(4)}文`],
+      ["会話で自発的に使えた表現", `${new Set(usedThisMonth.flatMap(id => itemById.get(id).exps.map(exp => exp.id))).size}種類`],
+      ["依然として苦手な表現", `${weakExpressions().length}種類`],
+    ];
+    return `<table class="month-table"><tbody>${rows.map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  // ---------- review session (瞬間英作文) ----------
   const practiceEl = document.getElementById("practice");
   const practiceCard = practiceEl.querySelector(".p-card");
   const pBody = document.getElementById("pBody");
@@ -610,99 +1046,116 @@
     speechSynthesis.speak(utterance);
   }
 
-  function startPractice(items, mode = "review") {
-    if (!items.length) return;
+  function startSession(queue, { label = "", relearn = [] } = {}) {
+    if (!queue.length && !relearn.length) return;
     if (!session) session = { opener: document.activeElement };
-    Object.assign(session, { items, index: 0, mode, results: [], done: false });
+    Object.assign(session, { queue, pos: 0, relearn: [...relearn], results: [], done: false, label, current: null });
     practiceEl.hidden = false;
     document.body.classList.add("practicing");
-    showCard();
+    nextCard();
   }
-  function showCard() {
-    Object.assign(session, { revealed: false, started: performance.now(), seconds: null });
+  function nextCard() {
+    session.relearn.sort((a, b) => a.at - b.at);
+    let next = null;
+    if (session.relearn.length && session.relearn[0].at <= Date.now()) next = { ...session.relearn.shift(), mode: "relearn" };
+    else if (session.pos < session.queue.length) next = session.queue[session.pos++];
+    else if (session.relearn.length) next = { ...session.relearn.shift(), mode: "relearn" };   // nothing else left: bring it forward
+    if (!next) return showSummary();
+    Object.assign(session, { current: next, revealed: false, hint: 0, alt: false, started: performance.now(), sec: null });
     renderCard();
     clearInterval(timerId);
     timerId = setInterval(() => {
       const timer = document.getElementById("pTimer");
-      if (timer && !session?.revealed) timer.textContent = `${((performance.now() - session.started) / 1000).toFixed(1)}秒`;
+      if (timer && session && !session.revealed) timer.textContent = `⏱ ${((performance.now() - session.started) / 1000).toFixed(1)}秒`;
     }, 100);
   }
-  function renderCard() {
-    const item = session.items[session.index];
+  function previewLabel(item, rating) {
     const card = srs.cards[item.id];
-    const total = session.items.length;
-    document.getElementById("pCount").textContent = `${session.index + 1} / ${total}`;
-    document.getElementById("pBar").style.width = `${session.index / total * 100}%`;
-    const tag = session.mode === "retry" ? `<span class="p-tag">おさらい（記録しません）</span>`
-      : card ? `<span class="p-tag t-${card.lv}">Lv.${card.lv} ${levelNames[card.lv]}</span>` : `<span class="p-tag">新しい文</span>`;
-    let html = `<p class="p-meta">${tag}<span>${formatDate(item.date)} · ${escapeHtml(item.topic)}</span></p>
+    if (session.current.mode === "relearn" || card?.last === today) {
+      return rating === 1 && (card?.relearnCount || 0) + 1 < MAX_RELEARN ? "10分後にもう一度" : "今日の記録のみ";
+    }
+    const next = computeNext(srs, item.id, rating, { date: today, hint: session.hint, alt: session.alt });
+    return `${next.lv !== next.from ? `Lv.${next.from}→${next.lv}` : `Lv.${next.lv}`} · ${intervalLabel(next.days)}`;
+  }
+  function renderCard() {
+    const { item, mode } = session.current;
+    const card = srs.cards[item.id];
+    const lv = card?.lv ?? 0;
+    const done = session.results.length;
+    const remaining = session.queue.length - session.pos + session.relearn.length;
+    document.getElementById("pCount").textContent = `${done + 1} / ${done + 1 + remaining}`;
+    document.getElementById("pBar").style.width = `${done / (done + 1 + remaining) * 100}%`;
+    const tags = [`<span class="p-tag t-${lv}">Lv.${lv} ${LEVELS[lv].name}</span>`];
+    if (mode === "relearn") tags.push(`<span class="p-tag">再学習</span>`);
+    else if (!card) tags.push(`<span class="p-tag">新しい英文</span>`);
+    if (session.label) tags.push(`<span class="p-tag">${escapeHtml(session.label)}</span>`);
+    const hints = hintsFor(item);
+    let html = `<p class="p-meta">${tags.join("")}<span>${escapeHtml(item.topic)}</span></p>
       <p class="p-ja">${escapeHtml(item.ja)}</p>`;
+    if (session.hint) html += `<ol class="p-hints">${hints.slice(0, session.hint).map((hint, index) => `<li><span>Hint ${index + 1}</span>${escapeHtml(hint)}</li>`).join("")}</ol>`;
     if (!session.revealed) {
-      html += `<p class="p-timer" id="pTimer">0.0秒</p>
-        <button type="button" class="btn primary p-main" data-p="reveal">英文を表示<kbd>Space</kbd></button>
-        <p class="p-hint">英語で声に出して言ってから、答えを確認しましょう。</p>`;
+      html += `<p class="p-timer" id="pTimer">⏱ 0.0秒</p>
+        <div class="p-actions">
+          <button type="button" class="btn" data-p="hint" ${session.hint >= hints.length ? "disabled" : ""}>ヒント ${Math.min(session.hint + 1, hints.length)}/${hints.length}<kbd>H</kbd></button>
+          <button type="button" class="btn primary" data-p="reveal">答えを表示<kbd>Space</kbd></button>
+        </div>
+        <p class="p-hint">英語で声に出して言ってから、答えを確認しましょう。ヒントを使った回答は、レベルアップの判定に使いません。</p>`;
     } else {
-      html += `<div class="p-answer"><p class="p-en" lang="en">${escapeHtml(item.text)}</p><button type="button" class="speak" data-p="speak" aria-label="英文を読み上げる">${speakerIcon}</button></div>
-        <p class="p-timer">表示まで ${session.seconds.toFixed(1)}秒</p>`;
-      if (session.mode === "retry") {
-        html += `<button type="button" class="btn primary p-main" data-p="next">次へ<kbd>Space</kbd></button>`;
-      } else {
-        const grades = [[0, "言えなかった"], [1, "時間をかければ言えた"], [2, "すぐ言えた"]];
-        if (baseOf(card)?.lv === 2) grades.push([3, "会話でも使えた"]);
-        html += `<div class="p-grades">${grades.map(([grade, label], index) => {
-          const next = nextState(item.id, grade);
-          return `<button type="button" class="grade g${grade}" data-grade="${grade}"><span class="g-label">${label}</span><span class="g-next">Lv.${next.lv} · ${daysLabel(next.days)}</span><kbd>${index + 1}</kbd></button>`;
-        }).join("")}</div>
-        <p class="p-hint">3秒以内に話し始めて自然に言い切れたら「すぐ言えた」。表現が違っても、言いたいことを自然な英語で言えていればOKです。${grades.length > 3 ? "実際の会話でも自分から使えた文は「会話でも使えた」（Lv.3）。" : ""}</p>`;
-      }
+      html += `<div class="p-answer"><p class="p-en" lang="en">${markTargets(item.text, item.exps)}</p>
+          <div class="p-answer-tools"><button type="button" class="speak" data-p="speak" aria-label="英文を読み上げる">${speakerIcon}</button><button type="button" class="fav ${isFav(item.id) ? "on" : ""}" data-p="fav" aria-pressed="${isFav(item.id)}" aria-label="お気に入り">${isFav(item.id) ? "★" : "☆"}</button></div></div>`;
+      if (item.exps.length) html += `<div class="p-targets"><span class="p-label">Target expression</span>${item.exps.map(exp => `<p><b>${escapeHtml(exp.expression)}</b><span>${escapeHtml(exp.meaning)}</span></p>`).join("")}</div>`;
+      html += `<p class="p-origin"><span class="p-label">Original conversation</span>${formatDate(item.date)} — ${escapeHtml(item.topic)}</p>
+        <p class="p-timer">表示まで ${session.sec.toFixed(1)}秒${session.hint ? ` · ヒント ${session.hint}つ使用` : ""}</p>
+        <label class="p-alt"><input type="checkbox" id="pAlt" ${session.alt ? "checked" : ""}> 別の自然な表現で言えた（ターゲット表現は使わなかった）</label>
+        <div class="p-grades">${[1, 2, 3, 4].map(rating => `<button type="button" class="grade g${rating}" data-grade="${rating}"><span class="g-name">${RATINGS[rating].name}</span><span class="g-label">${RATINGS[rating].ja}</span><span class="g-next">${previewLabel(item, rating)}</span><kbd>${rating}</kbd></button>`).join("")}</div>
+        <p class="p-hint">Again: 言えなかった・意味や文法の大きな誤り ／ Hard: ヒントを使った・かなり考えた ／ Good: ヒントなしで言えたが多少考えた ／ Easy: 3秒以内に話し始めて自然に言えた。完全一致でなくても、自然に言えていればOKです。</p>`;
     }
     pBody.innerHTML = html;
     practiceCard.focus({ preventScroll: true });
   }
   function reveal() {
     session.revealed = true;
-    session.seconds = (performance.now() - session.started) / 1000;
+    session.sec = (performance.now() - session.started) / 1000;
     clearInterval(timerId);
     renderCard();
   }
-  function answer(grade) {
-    const item = session.items[session.index];
-    const before = baseOf(srs.cards[item.id]);
-    const next = gradeCard(item.id, grade, Math.round(session.seconds * 10) / 10);
-    session.results.push({ item, grade, from: before ? before.lv : null, to: next.lv });
-    advance();
+  function showHint() {
+    if (session.revealed || session.hint >= hintsFor(session.current.item).length) return;
+    session.hint++;
+    renderCard();
   }
-  function advance() {
-    session.index++;
-    if (session.index < session.items.length) showCard();
-    else showSummary();
+  function answer(rating) {
+    const { item, mode } = session.current;
+    const entry = applyAnswer(srs, item.id, rating, {
+      date: today, mode: mode === "relearn" ? "relearn" : mode === "extra" ? "extra" : undefined,
+      hint: session.hint, alt: session.alt, sec: round1(session.sec), total: round1((performance.now() - session.started) / 1000),
+    });
+    saveStore();
+    session.results.push(entry);
+    const card = srs.cards[item.id];
+    if (card.last === today && card.relearnAt) session.relearn.push({ item, at: card.relearnAt });
+    nextCard();
   }
   function showSummary() {
     clearInterval(timerId);
     session.done = true;
-    document.getElementById("pCount").textContent = `${session.items.length} / ${session.items.length}`;
+    session.current = null;
     document.getElementById("pBar").style.width = "100%";
-    const more = freshItems(practicePool()).length;
-    if (session.mode === "retry") {
-      pBody.innerHTML = `<div class="p-done"><h2>おさらい完了</h2><p>${session.items.length}文をもう一度練習しました。</p>
-        <div class="p-done-actions"><button type="button" class="btn primary" data-p="close">閉じる</button></div></div>`;
-    } else {
-      const results = session.results;
-      const count = test => results.filter(test).length;
-      const ups = count(result => result.to > (result.from ?? 0));
-      session.misses = results.filter(result => result.grade === 0).map(result => result.item);
-      pBody.innerHTML = `<div class="p-done"><h2>おつかれさま！</h2><p>${results.length}文を練習しました${ups ? ` · レベルアップ ${ups}文` : ""}</p>
-        <div class="p-done-stats">
-          <div><b>${count(result => result.grade >= 2)}</b><span>すぐ言えた</span></div>
-          <div><b>${count(result => result.grade === 1)}</b><span>時間をかければ</span></div>
-          <div><b>${count(result => result.grade === 0)}</b><span>言えなかった</span></div>
-        </div>
-        <div class="p-done-actions">
-          ${session.misses.length ? `<button type="button" class="btn" data-p="retry">言えなかった${session.misses.length}文をもう一度</button>` : ""}
-          ${more ? `<button type="button" class="btn" data-p="more">新しい文をあと5文</button>` : ""}
-          <button type="button" class="btn primary" data-p="close">閉じる</button>
-        </div></div>`;
-    }
+    const main = session.results.filter(countsForSchedule);
+    document.getElementById("pCount").textContent = `${main.length}文`;
+    const count = rating => main.filter(entry => entry.r === rating).length;
+    const ups = main.filter(entry => entry.to > entry.from).length;
+    const seconds = session.results.reduce((sum, entry) => sum + (entry.total || 0), 0);
+    const minutes = seconds < 60 ? "1分未満" : `約${Math.round(seconds / 60)}分`;
+    const relearned = session.results.filter(entry => entry.mode === "relearn").length;
+    const more = reviewPlan().freshAll.length;
+    pBody.innerHTML = `<div class="p-done"><h2>おつかれさま！</h2>
+      <p>${main.length}文を練習しました${relearned ? `（再学習 ${relearned}回）` : ""} · ${minutes}${ups ? ` · レベルアップ ${ups}文` : ""}</p>
+      <div class="p-done-stats">${[1, 2, 3, 4].map(rating => `<div class="r${rating}"><b>${count(rating)}</b><span>${RATINGS[rating].name}</span></div>`).join("")}</div>
+      <div class="p-done-actions">
+        ${more ? `<button type="button" class="btn" data-p="more">新しい英文をあと5文</button>` : ""}
+        <button type="button" class="btn primary" data-p="close">閉じる</button>
+      </div></div>`;
     practiceCard.focus({ preventScroll: true });
     refreshAfterPractice();
   }
@@ -726,68 +1179,167 @@
     if (target.dataset.grade !== undefined) return answer(+target.dataset.grade);
     const action = target.dataset.p;
     if (action === "reveal") reveal();
-    else if (action === "next") advance();
-    else if (action === "speak") speak(session.items[session.index].text);
-    else if (action === "retry") startPractice(session.misses, "retry");
-    else if (action === "more") startPractice(freshItems(practicePool()).slice(0, 5));
+    else if (action === "hint") showHint();
+    else if (action === "speak") speak(session.current.item.text);
+    else if (action === "fav") { toggleFav(session.current.item.id); renderCard(); }
+    else if (action === "more") startSession(reviewPlan().freshAll.slice(0, 5).map(item => ({ item, mode: "new" })));
     else if (action === "close") closePractice();
+  });
+  pBody.addEventListener("change", event => {
+    if (event.target.id === "pAlt" && session) { session.alt = event.target.checked; renderCard(); }
   });
   document.getElementById("pClose").addEventListener("click", closePractice);
   practiceEl.addEventListener("click", event => { if (event.target === practiceEl) closePractice(); });
   function practiceKeydown(event) {
     const key = event.key;
     if (key === "Escape") { event.preventDefault(); return closePractice(); }
-    if (session.done) return;
-    if (!session.revealed && (key === " " || key === "Enter")) { event.preventDefault(); return reveal(); }
-    if (session.revealed && session.mode === "retry" && (key === " " || key === "Enter")) { event.preventDefault(); return advance(); }
-    if (session.revealed && session.mode !== "retry" && /^[1-4]$/.test(key)) {
-      const button = pBody.querySelectorAll("[data-grade]")[+key - 1];
-      if (button) { event.preventDefault(); answer(+button.dataset.grade); }
-    }
+    if (!session.current) return;
+    if (!session.revealed) {
+      if (key === " " || key === "Enter") { event.preventDefault(); reveal(); }
+      else if (key === "h" || key === "H") { event.preventDefault(); showHint(); }
+    } else if (/^[1-4]$/.test(key)) { event.preventDefault(); answer(+key); }
   }
   document.getElementById("practiceBtn").addEventListener("click", () => {
-    const pool = practicePool();
-    startPractice([...dueItems(pool), ...freshItems(pool).slice(0, freshLeft())]);
+    const plan = reviewPlan();
+    startSession(
+      [...plan.overdue, ...plan.dueToday, ...plan.fresh].map(item => ({ item, mode: srs.cards[item.id] ? "review" : "new" })),
+      { relearn: plan.relearn.map(item => ({ item, at: srs.cards[item.id].relearnAt })) },
+    );
   });
+  document.getElementById("dWeak").addEventListener("click", event => {
+    const button = event.target.closest("[data-weak]");
+    if (!button) return;
+    const exp = expressionData.expressions[button.dataset.weak];
+    const items = (sentencesByExpression.get(button.dataset.weak) || []).map(id => itemById.get(id)).filter(item => item.ja);
+    startSession(shuffle(items).map(item => ({ item, mode: "extra" })), { label: `苦手表現: ${exp.expression}` });
+  });
+  document.getElementById("analytics").addEventListener("toggle", renderAnalytics);
 
-  // ---------- settings, export & import ----------
-  const newPerDayInput = document.getElementById("newPerDay");
-  const newOrderInput = document.getElementById("newOrder");
-  if (![...newPerDayInput.options].some(option => +option.value === srs.settings.newPerDay)) newPerDayInput.add(new Option(String(srs.settings.newPerDay), String(srs.settings.newPerDay)));
-  newPerDayInput.value = String(srs.settings.newPerDay);
-  newOrderInput.value = srs.settings.newOrder;
-  newPerDayInput.addEventListener("change", () => { srs.settings.newPerDay = +newPerDayInput.value; saveSrs(); renderPracticePanel(); });
-  newOrderInput.addEventListener("change", () => { srs.settings.newOrder = newOrderInput.value; saveSrs(); renderPracticePanel(); });
-  document.getElementById("exportBtn").addEventListener("click", () => {
-    const payload = { app: "english-speaking-sentence-bank", version: 1, exportedAt: new Date().toISOString(), srs };
+  // ---------- sentence detail ----------
+  const detailEl = document.getElementById("detail");
+  const detailCard = detailEl.querySelector(".p-card");
+  const dBody = document.getElementById("dBody");
+  let detailId = null, detailOpener = null;
+  function openDetail(id) {
+    if (detailEl.hidden) detailOpener = document.activeElement;
+    detailId = id;
+    renderDetail();
+    detailEl.hidden = false;
+    document.body.classList.add("practicing");
+    detailCard.focus({ preventScroll: true });
+  }
+  function closeDetail() {
+    detailEl.hidden = true;
+    document.body.classList.remove("practicing");
+    detailId = null;
+    render();
+    detailOpener?.focus?.({ preventScroll: true });
+  }
+  function renderDetail() {
+    const item = itemById.get(detailId);
+    const card = srs.cards[item.id];
+    const lv = card?.lv ?? 0;
+    const entries = srs.log.filter(entry => entry.id === item.id && entry.r != null);
+    const answers = entries.filter(countsForSchedule);
+    const usedDates = srs.used[item.id] || [];
+    const usedToday = usedDates.includes(today);
+    const related = [...new Set(item.exps.flatMap(exp => sentencesByExpression.get(exp.id) || []))].filter(id => id !== item.id).slice(0, 8).map(id => itemById.get(id));
+    const next = !card ? "—" : isDueCard(card) ? "今日" : dayLabel(card.due);
+    dBody.innerHTML = `
+      <div class="d-head"><span class="lv lv-${lv}">${lv}</span><span class="p-tag t-${lv}">Lv.${lv} ${LEVELS[lv].name} · ${LEVELS[lv].ja}</span>
+        <button type="button" class="speak" data-d="speak" aria-label="英文を読み上げる">${speakerIcon}</button>
+        <button type="button" class="fav ${isFav(item.id) ? "on" : ""}" data-d="fav" aria-pressed="${isFav(item.id)}" aria-label="お気に入り">${isFav(item.id) ? "★" : "☆"}</button></div>
+      <p class="d-en" lang="en">${markTargets(item.text, item.exps)}</p>
+      ${item.ja ? `<p class="d-ja">${escapeHtml(item.ja)}</p>` : ""}
+      <div class="d-section"><span class="p-label">Target expression</span>${item.exps.length ? item.exps.map(exp => `<p class="d-exp"><b>${escapeHtml(exp.expression)}</b><span>${escapeHtml(exp.meaning)}</span><small>${(sentencesByExpression.get(exp.id) || []).length}文</small></p>`).join("") : `<p class="d-exp">未登録</p>`}</div>
+      <div class="d-section"><span class="p-label">Original conversation</span><p class="d-origin">${formatDate(item.date)} — ${escapeHtml(item.topic)} · ${item.number}.</p></div>
+      <div class="d-stats">
+        <div><b>${answers.length}</b><span>復習回数</span></div>
+        <div><b>${pct(answers.filter(isSuccess).length, answers.length)}</b><span>自力回答率</span></div>
+        <div><b>${next}</b><span>次の復習</span></div>
+        <div><b>${usedDates.length}</b><span>会話で使用</span></div>
+      </div>
+      <button type="button" class="btn small d-used ${usedToday ? "on" : ""}" data-used="${item.id}">${usedToday ? "✓ 今日の会話で使えた（取り消す）" : "実際の英会話で使えた"}</button>
+      <p class="pp-note">実際の英会話で自発的に使えたら記録します。Lv.3（自動化）の英文は Lv.4 に上がり、まだの英文は Lv.3 になった時点で Lv.4 になります。</p>
+      <div class="d-section"><span class="p-label">学習履歴</span>${entries.length ? `<table class="d-table"><thead><tr><th>日付</th><th>評価</th><th>回答時間</th><th>ヒント</th><th></th></tr></thead><tbody>${[...entries].reverse().slice(0, 30).map(entry => `<tr><td>${dayLabel(entry.d)}</td><td><span class="r-tag r${entry.r}">${RATINGS[entry.r].name}</span></td><td>${entry.sec != null ? `${entry.sec}秒` : "—"}</td><td>${entry.hint ? `${entry.hint}つ` : "なし"}</td><td>${[entry.alt ? "別の表現" : "", entry.mode === "relearn" ? "再学習" : entry.mode === "repeat" ? "同日再回答" : ""].filter(Boolean).join(" · ")}</td></tr>`).join("")}</tbody></table>` : `<p class="d-exp">まだ練習していません。</p>`}</div>
+      ${related.length ? `<div class="d-section"><span class="p-label">関連英文（同じ表現）</span><ul class="d-related">${related.map(other => `<li><span class="lv lv-${levelOf(other.id)}">${levelOf(other.id)}</span><button type="button" class="link" data-d="open" data-id="${other.id}" lang="en">${markTargets(other.text, other.exps.filter(exp => item.exps.some(own => own.id === exp.id)))}</button></li>`).join("")}</ul></div>` : ""}`;
+  }
+  dBody.addEventListener("click", event => {
+    const target = event.target.closest("[data-d], [data-used]");
+    if (!target || !detailId) return;
+    if (target.dataset.used) {
+      if ((srs.used[detailId] || []).includes(today)) removeUse(srs, detailId, today); else addUse(srs, detailId, today);
+      saveStore();
+    } else if (target.dataset.d === "speak") return speak(itemById.get(detailId).text);
+    else if (target.dataset.d === "fav") toggleFav(detailId);
+    else if (target.dataset.d === "open") detailId = target.dataset.id;
+    renderDetail();
+  });
+  document.getElementById("dClose").addEventListener("click", closeDetail);
+  detailEl.addEventListener("click", event => { if (event.target === detailEl) closeDetail(); });
+
+  // ---------- settings, backup, export & import ----------
+  const settingInputs = { newPerDay: "newPerDay", newOrder: "newOrder", backlogPause: "backlogPause", dailyMinutes: "dailyMinutes" };
+  for (const [key, elementId] of Object.entries(settingInputs)) {
+    const input = document.getElementById(elementId);
+    const value = String(srs.settings[key]);
+    if (![...input.options].some(option => option.value === value)) input.add(new Option(value, value));
+    input.value = value;
+    input.addEventListener("change", () => {
+      srs.settings[key] = key === "newOrder" ? input.value : +input.value;
+      saveStore();
+      renderDashboard();
+    });
+  }
+  function download(name, data) {
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-    link.download = `sentence-bank-progress-${today}.json`;
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  });
+  }
+  document.getElementById("exportBtn").addEventListener("click", () =>
+    download(`sentence-bank-progress-${today}.json`, { app: "english-speaking-sentence-bank", version: 2, exportedAt: new Date().toISOString(), store: srs }));
+  const v1BackupButton = document.getElementById("v1BackupBtn");
+  v1BackupButton.hidden = !readStorage(V1_BACKUP_KEY);
+  v1BackupButton.addEventListener("click", () =>
+    download(`sentence-bank-progress-v1-backup-${today}.json`, { app: "english-speaking-sentence-bank", version: 1, srs: parseJSON(readStorage(V1_BACKUP_KEY)) }));
   const importFile = document.getElementById("importFile");
   document.getElementById("importBtn").addEventListener("click", () => importFile.click());
-  const validCard = card => card && Number.isInteger(card.lv) && card.lv >= 0 && card.lv <= 3 && Number.isInteger(card.step) && /^\d{4}-\d{2}-\d{2}$/.test(card.due);
-  importFile.addEventListener("change", async () => {
-    const file = importFile.files[0];
-    importFile.value = "";
-    if (!file) return;
-    let incoming;
-    try { incoming = JSON.parse(await file.text()).srs; } catch (error) {}
-    if (!incoming || typeof incoming.cards !== "object") return alert("記録ファイルとして読み込めませんでした。");
+  const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+  const validCard = card => card && Number.isInteger(card.lv) && card.lv >= 0 && card.lv <= 4 && DATE_PATTERN.test(card.due || "");
+  // Merge: per sentence keep the more recently answered record; logs, favorites and conversation uses are combined.
+  function mergeStore(incoming) {
     let updated = 0;
-    // Merge: for each sentence, keep whichever record was answered more recently.
-    for (const [id, card] of Object.entries(incoming.cards)) {
+    for (const [id, card] of Object.entries(incoming.cards || {})) {
       if (!itemById.has(id) || !validCard(card)) continue;
       const local = srs.cards[id];
       if (!local || (card.last || "") > (local.last || "")) { srs.cards[id] = card; updated++; }
     }
-    for (const [date, entry] of Object.entries(incoming.log || {})) {
-      const local = srs.log[date] || { reviewed: 0, fresh: 0 };
-      srs.log[date] = { reviewed: Math.max(local.reviewed, +entry.reviewed || 0), fresh: Math.max(local.fresh, +entry.fresh || 0) };
+    const key = entry => `${entry.id}|${entry.at}|${entry.mode}`;
+    const seen = new Set(srs.log.map(key));
+    for (const entry of incoming.log || []) {
+      if (entry && itemById.has(entry.id) && DATE_PATTERN.test(entry.d || "") && !seen.has(key(entry))) { srs.log.push(entry); seen.add(key(entry)); }
     }
-    saveSrs();
+    srs.log.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+    srs.favorites = [...new Set([...srs.favorites, ...(incoming.favorites || []).filter(id => itemById.has(id))])];
+    for (const [id, dates] of Object.entries(incoming.used || {})) {
+      if (itemById.has(id) && Array.isArray(dates)) srs.used[id] = [...new Set([...(srs.used[id] || []), ...dates])].sort();
+    }
+    for (const [date, count] of Object.entries(incoming.dayStart || {})) srs.dayStart[date] = Math.max(srs.dayStart[date] || 0, +count || 0);
+    return updated;
+  }
+  importFile.addEventListener("change", async () => {
+    const file = importFile.files[0];
+    importFile.value = "";
+    if (!file) return;
+    const data = parseJSON(await file.text());
+    let incoming = null;
+    if (data?.version === 2 && data.store?.cards) incoming = normalizeStore(data.store);
+    else if (data?.srs?.cards) incoming = migrateV1(data.srs);        // a file exported by the previous version
+    if (!incoming) return alert("記録ファイルとして読み込めませんでした。");
+    const updated = mergeStore(incoming);
+    saveStore();
     render();
     renderCalendar();
     alert(`${updated}文の記録を読み込みました。`);
@@ -832,15 +1384,16 @@
     const first = Date.UTC(year, month - 1, 1);
     const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const blanks = Array(new Date(first).getUTCDay()).fill('<span></span>').join("");
-    let sessions = 0, sentences = 0, practiceDays = 0;
+    let sessions = 0, sentences = 0, practicedDays = 0;
+    const practiceCounts = practiceDays();
     const cells = Array.from({ length: daysInMonth }, (_, index) => {
       const date = fromUTC(first + index * DAY_MS);
       const count = countByDate.get(date) || 0;
       const classes = ["cal-day"];
       if (date > today) classes.push("future");
       if (date === today) classes.push("today");
-      const practiced = srs.log[date]?.reviewed || 0;
-      if (practiced) { classes.push("practiced"); practiceDays++; }
+      const practiced = practiceCounts.get(date) || 0;
+      if (practiced) { classes.push("practiced"); practicedDays++; }
       if (!count) return `<span class="${classes.join(" ")}"${practiced ? ` title="${date} · ${practiced}文を練習"` : ""}>${index + 1}</span>`;
       sessions++; sentences += count;
       classes.push(count >= 30 ? "l4" : count >= 20 ? "l3" : count >= 10 ? "l2" : "l1");
@@ -849,7 +1402,7 @@
     }).join("");
     document.getElementById("calendar").innerHTML = blanks + cells;
     document.getElementById("calMonth").textContent = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date(first));
-    document.getElementById("calSummary").textContent = `この月: ${sessions}日 · ${sentences}文${practiceDays ? ` · 練習${practiceDays}日` : ""}`;
+    document.getElementById("calSummary").textContent = `この月: ${sessions}日 · ${sentences}文${practicedDays ? ` · 練習${practicedDays}日` : ""}`;
     document.getElementById("calPrev").disabled = calMonth <= firstMonth;
     document.getElementById("calNext").disabled = calMonth >= thisMonth;
     document.querySelectorAll("[data-cal-date]").forEach(button => button.addEventListener("click", () => {
@@ -869,6 +1422,7 @@
   function render() {
     const visible = visibleItems();
     const visibleIds = new Set(visible.map(item => item.id));
+    const stats = answerStats();
     let html = "", lastMonth = "";
     for (const day of [...bank].reverse()) {
       if (!inPeriod(day.date)) continue;
@@ -878,24 +1432,27 @@
           if (!visibleIds.has(id)) return "";
           const shown = revealed.has(id);
           const card = srs.cards[id];
-          const badge = card
-            ? `<span class="lv lv-${card.lv} ${isDue(card) ? "due" : ""}" data-level="${card.lv}" title="Lv.${card.lv} ${levelNames[card.lv]} · ${isDue(card) ? "今日の復習対象" : `次の復習 ${dayLabel(card.due)}`}">${card.lv}</span>`
-            : `<span class="lv lv-new" data-level="new" title="未練習">–</span>`;
-          const usedButton = card?.lv === 2 ? `<button type="button" class="pill" data-used="${id}">会話で使えた → Lv.3</button>`
-            : card?.lv === 3 && card.undo && card.last === today ? `<button type="button" class="pill used" data-unuse="${id}">Lv.3 を取り消す</button>` : "";
+          const lv = card?.lv ?? 0;
+          const due = isDueCard(card);
+          const fav = isFav(id);
+          const stat = stats.get(id);
+          const title = `Lv.${lv} ${LEVELS[lv].name}（${LEVELS[lv].ja}）${card ? ` · ${due ? "今日の復習対象" : `次の復習 ${dayLabel(card.due)}`}` : ""}`;
+          const badge = `<button type="button" class="lv lv-${lv} ${due ? "due" : ""}" data-level="${lv}" data-detail="${id}" title="${title} · クリックで詳細" aria-label="${title}。詳細を表示">${lv}</button>`;
+          const meta = card || srs.used[id]
+            ? `<span class="row-meta">${[stat ? `復習${stat.n}回 · 自力${pct(stat.success, stat.n)}` : "", card ? `次 ${due ? "今日" : dayLabel(card.due)}` : "", srs.used[id] ? "会話で使用" : ""].filter(Boolean).join(" · ")}</span>` : "";
           const revealButton = ja ? `<button type="button" class="pill reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : "";
           return `<li class="sentence-row ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
             ${badge}
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}${revealButton || usedButton ? `<div class="row-actions">${revealButton}${usedButton}</div>` : ""}</div></div>
-            <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}${revealButton || meta ? `<div class="row-actions">${revealButton}${meta}</div>` : ""}</div></div>
+            <div class="row-tools"><button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button><button type="button" class="fav ${fav ? "on" : ""}" data-fav="${id}" aria-pressed="${fav}" aria-label="お気に入り">${fav ? "★" : "☆"}</button></div>
           </li>`;
         }).join("");
         if (!rows) return "";
         const topicIds = topic.sentences.map((_, sentenceIndex) => `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`);
         const topicVisible = topicIds.filter(id => visibleIds.has(id)).length;
-        const topicMastered = topicIds.filter(id => srs.cards[id]?.lv >= 2).length;
+        const topicAutomatic = topicIds.filter(id => levelOf(id) >= 3).length;
         return `<section class="topic" id="${day.date}-topic-${topicIndex + 1}">
-          <div class="topic-head"><span class="topic-no">${topicIndex + 1}</span><h3 class="topic-title">${highlight(topic.title)}</h3><span class="topic-size">${topicVisible} sentences${topicMastered ? ` · Lv.2+ ${topicMastered}/${topicIds.length}` : ""}</span></div>
+          <div class="topic-head"><span class="topic-no">${topicIndex + 1}</span><h3 class="topic-title">${highlight(topic.title)}</h3><span class="topic-size">${topicVisible} sentences${topicAutomatic ? ` · Lv.3+ ${topicAutomatic}/${topicIds.length}` : ""}</span></div>
           <ol class="sentence-list">${rows}</ol>
         </section>`;
       }).join("");
@@ -912,27 +1469,26 @@
       </section>`;
     }
     content.innerHTML = html;
-    const mastered = allSentences.filter(item => srs.cards[item.id]?.lv >= 2).length;
-    result.textContent = `${allSentences.length}文中 ${visible.length}文を表示 · Lv.2以上 ${mastered}文`;
+    const automatic = allSentences.filter(item => levelOf(item.id) >= 3).length;
+    result.textContent = `${allSentences.length}文中 ${visible.length}文を表示 · 自動化（Lv.3以上） ${automatic}文`;
     empty.style.display = visible.length ? "none" : "block";
-    document.getElementById("stats").innerHTML = `<span class="stat">${allSentences.length} sentences</span><span class="stat">${totalTopics} topics</span><span class="stat">${bank.length} sessions</span><span class="stat">Lv.2以上 ${mastered}</span>`;
-    bindRows();
-    renderPracticePanel();
+    document.getElementById("stats").innerHTML = `<span class="stat">${allSentences.length} sentences</span><span class="stat">${totalTopics} topics</span><span class="stat">${bank.length} sessions</span><span class="stat">Lv.3+ ${automatic}</span>`;
+    renderDashboard();
   }
 
-  function bindRows() {
-    document.querySelectorAll("[data-reveal]").forEach(button => button.addEventListener("click", () => {
-      const id = button.dataset.reveal;
+  content.addEventListener("click", event => {
+    const target = event.target.closest("[data-reveal], [data-speak], [data-fav], [data-detail]");
+    if (!target) return;
+    if (target.dataset.reveal) {
+      const id = target.dataset.reveal;
       revealed.has(id) ? revealed.delete(id) : revealed.add(id);
-      const row = button.closest(".sentence-row");
-      row.classList.toggle("revealed", revealed.has(id));
-      button.textContent = revealed.has(id) ? "英文を隠す" : "英文を表示";
-      button.setAttribute("aria-expanded", revealed.has(id));
-    }));
-    document.querySelectorAll("[data-used]").forEach(button => button.addEventListener("click", () => { markUsed(button.dataset.used); render(); }));
-    document.querySelectorAll("[data-unuse]").forEach(button => button.addEventListener("click", () => { undoUsed(button.dataset.unuse); render(); }));
-    document.querySelectorAll("[data-speak]").forEach(button => button.addEventListener("click", () => speak(button.dataset.speak)));
-  }
+      target.closest(".sentence-row").classList.toggle("revealed", revealed.has(id));
+      target.textContent = revealed.has(id) ? "英文を隠す" : "英文を表示";
+      target.setAttribute("aria-expanded", revealed.has(id));
+    } else if (target.dataset.speak !== undefined) speak(target.dataset.speak);
+    else if (target.dataset.fav) { toggleFav(target.dataset.fav); render(); }
+    else if (target.dataset.detail) openDetail(target.dataset.detail);
+  });
 
   search.addEventListener("input", event => { state.query = event.target.value; render(); });
   document.getElementById("levelFilter").addEventListener("change", event => { state.level = event.target.value; render(); });
@@ -948,6 +1504,7 @@
   });
   document.addEventListener("keydown", event => {
     if (session) return practiceKeydown(event);
+    if (!detailEl.hidden) { if (event.key === "Escape") closeDetail(); return; }
     if (event.key === "/" && document.activeElement !== search) { event.preventDefault(); search.focus(); }
     if (event.key === "Escape" && document.activeElement === search) { search.value = ""; state.query = ""; render(); search.blur(); }
   });

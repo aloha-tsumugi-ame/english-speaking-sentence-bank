@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Builds English_Speaking_Sentence_Bank.html from data/sentence-bank.json.
+// Builds English_Speaking_Sentence_Bank.html from data/sentence-bank.json
+// (original sentences), data/expressions.json (target expressions) and
+// data/exercises.json (generated application exercises, kept apart from the originals).
 //
 //   node scripts/build.mjs                  validate, build, verify, report counts
 //   node scripts/build.mjs --check          validate and compare only (no write)
@@ -14,6 +16,8 @@ import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(root, "data", "sentence-bank.json");
+const EXPRESSIONS_PATH = join(root, "data", "expressions.json");
+const EXERCISES_PATH = join(root, "data", "exercises.json");
 const TEMPLATE_PATH = join(root, "template", "sentence-bank.template.html");
 const OUTPUT_PATH = join(root, "English_Speaking_Sentence_Bank.html");
 
@@ -101,6 +105,79 @@ if (errors.length) {
   process.exit(1);
 }
 
+// ---------- validate expressions & exercises ----------
+// Sentence IDs are positional: `${date}-${topicIndex+1}-${sentenceIndex+1}` (same as the learning records).
+const sentenceText = new Map();
+bank.forEach(day => day.topics.forEach((topic, topicIndex) => topic.sentences.forEach(([, text], sentenceIndex) =>
+  sentenceText.set(`${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`, text))));
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const readOptionalJSON = (path, fallback) => {
+  if (!existsSync(path)) return fallback;
+  try { return JSON.parse(readFileSync(path, "utf8")); }
+  catch (error) { console.error(`✗ ${relative(root, path)} を読み込めません: ${error.message}`); process.exit(1); }
+};
+const expressionData = readOptionalJSON(EXPRESSIONS_PATH, { expressions: {}, sentences: {} });
+const exercises = readOptionalJSON(EXERCISES_PATH, []);
+const isText = value => typeof value === "string" && value.trim() === value && value.length > 0;
+
+if (!expressionData || typeof expressionData !== "object" || Array.isArray(expressionData)) fail("expressions.json: ルートはオブジェクトである必要があります");
+else {
+  const extra = Object.keys(expressionData).filter(key => !["expressions", "sentences"].includes(key));
+  if (extra.length) fail(`expressions.json: 不明なキー ${extra.join(", ")}`);
+  const { expressions = {}, sentences = {} } = expressionData;
+  for (const [id, exp] of Object.entries(expressions)) {
+    if (!SLUG_RE.test(id)) fail(`expressions.json: 表現IDが不正です (${id})`);
+    if (!exp || !isText(exp.expression) || !isText(exp.meaning)) fail(`expressions.json: ${id} の expression / meaning が空です`);
+    else if (Object.keys(exp).some(key => !["expression", "meaning"].includes(key))) fail(`expressions.json: ${id} に不明なキーがあります`);
+    else if (JAPANESE_RE.test(exp.expression)) fail(`expressions.json: ${id} の expression に日本語が含まれています`);
+  }
+  const used = new Set();
+  for (const [sentenceId, links] of Object.entries(sentences)) {
+    const text = sentenceText.get(sentenceId);
+    if (text === undefined) { fail(`expressions.json: 存在しない英文IDです (${sentenceId})`); continue; }
+    if (!Array.isArray(links) || !links.length) { fail(`expressions.json: ${sentenceId} の表現が空です`); continue; }
+    const seen = new Set();
+    for (const link of links) {
+      if (!Array.isArray(link) || link.length !== 2) { fail(`expressions.json: ${sentenceId} は ["表現ID", "英文中の該当箇所"] の配列にしてください`); continue; }
+      const [expressionId, span] = link;
+      if (!expressions[expressionId]) fail(`expressions.json: ${sentenceId} が未定義の表現 ${expressionId} を参照しています`);
+      if (seen.has(expressionId)) fail(`expressions.json: ${sentenceId} で表現 ${expressionId} が重複しています`);
+      if (!isText(span) || !text.includes(span)) fail(`expressions.json: ${sentenceId} の該当箇所が英文に含まれていません: ${JSON.stringify(span)} / ${text}`);
+      seen.add(expressionId);
+      used.add(expressionId);
+    }
+  }
+  const unused = Object.keys(expressions).filter(id => !used.has(id));
+  if (unused.length) warnings.push(`expressions.json: どの英文にも使われていない表現が ${unused.length} 件あります: ${unused.slice(0, 5).join(", ")}${unused.length > 5 ? " ..." : ""}`);
+}
+
+if (!Array.isArray(exercises)) fail("exercises.json: ルートは配列である必要があります");
+else {
+  const ids = new Set();
+  const EXERCISE_KEYS = ["id", "expressionId", "sourceSentenceId", "type", "genre", "prompt", "answer", "createdBy", "createdAt"];
+  exercises.forEach((exercise, index) => {
+    const where = `exercises.json[${index}]`;
+    if (!exercise || typeof exercise !== "object") return fail(`${where}: オブジェクトではありません`);
+    const extra = Object.keys(exercise).filter(key => !EXERCISE_KEYS.includes(key));
+    if (extra.length) fail(`${where}: 不明なキー ${extra.join(", ")}`);
+    if (!isText(exercise.id) || ids.has(exercise.id)) fail(`${where}: id が空か重複しています`);
+    ids.add(exercise.id);
+    if (!expressionData.expressions?.[exercise.expressionId]) fail(`${where}: 未定義の表現 ${exercise.expressionId}`);
+    if (exercise.sourceSentenceId !== undefined && !sentenceText.has(exercise.sourceSentenceId)) fail(`${where}: 存在しない元の英文 ${exercise.sourceSentenceId}`);
+    if (!["translation", "situation"].includes(exercise.type)) fail(`${where}: type は translation か situation です`);
+    if (!isText(exercise.prompt)) fail(`${where}: prompt が空です`);
+    if (!isText(exercise.answer) || JAPANESE_RE.test(exercise.answer)) fail(`${where}: answer は英文のみです`);
+    if (!["claude-code", "codex"].includes(exercise.createdBy)) fail(`${where}: createdBy は claude-code か codex です`);
+    if (!DATE_RE.test(exercise.createdAt || "")) fail(`${where}: createdAt が不正です`);
+  });
+}
+
+if (errors.length) {
+  console.error("✗ 表現・応用問題データの検証に失敗しました:");
+  errors.forEach(message => console.error("  - " + message));
+  process.exit(1);
+}
+
 // ---------- helpers ----------
 function extractBank(html) {
   const start = html.indexOf("const bank = ");
@@ -108,6 +185,14 @@ function extractBank(html) {
   if (start < 0 || end < 0) throw new Error("bank データが見つかりません");
   const literal = html.slice(start + "const bank = ".length, end).trim().replace(/;$/, "");
   // JSON round-trip drops the vm realm's prototypes so deepEqual compares plain data.
+  return JSON.parse(JSON.stringify(vm.runInNewContext(`(${literal})`)));
+}
+
+function extractExpressions(html) {
+  const start = html.indexOf("const expressionData = ");
+  const end = html.indexOf("\n  const allSentences", start);
+  if (start < 0 || end < 0) throw new Error("expressionData が見つかりません");
+  const literal = html.slice(start + "const expressionData = ".length, end).trim().replace(/;$/, "");
   return JSON.parse(JSON.stringify(vm.runInNewContext(`(${literal})`)));
 }
 
@@ -179,7 +264,10 @@ const dataLiteral = JSON.stringify(bank, null, 2)
   .replace(/[\u2028\u2029]/g, char => "\\u" + char.charCodeAt(0).toString(16))
   .split("\n").join("\n  ");
 
-for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__"]) {
+const scriptSafe = value => value.replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, char => "\\u" + char.charCodeAt(0).toString(16));
+const expressionLiteral = scriptSafe(JSON.stringify(expressionData));
+
+for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__", "__EXPRESSION_DATA__"]) {
   if (template.split(placeholder).length !== 2) {
     console.error(`✗ テンプレートにプレースホルダー ${placeholder} がちょうど1つ必要です`);
     process.exit(1);
@@ -187,13 +275,15 @@ for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__"]) {
 }
 const html = template
   .replace("__SENTENCE_BANK_DATA__", () => dataLiteral)
-  .replace("__UPDATED_LABEL__", () => updatedLabel);
+  .replace("__UPDATED_LABEL__", () => updatedLabel)
+  .replace("__EXPRESSION_DATA__", () => expressionLiteral);
 
 // ---------- verify generated HTML ----------
 const generated = extractBank(html);
 assert.deepEqual(generated, bank, "生成HTMLのデータが JSON と一致しません");
 const generatedCounts = countsOf(generated);
 assert.deepEqual(generatedCounts, after, "生成HTMLの件数が JSON と一致しません");
+assert.deepEqual(extractExpressions(html), JSON.parse(JSON.stringify(expressionData)), "生成HTMLの表現データが expressions.json と一致しません");
 if (/__[A-Z_]+__/.test(html)) throw new Error("未置換のプレースホルダーが残っています");
 
 const requiredFeatures = {
@@ -204,12 +294,25 @@ const requiredFeatures = {
   "読み上げ": "SpeechSynthesisUtterance",
   "自然な英語音声の優先": "naturalEnglishVoice",
   "習得レベル表示": "data-level",
-  "今日の練習（間隔反復）": 'id="practiceBtn"',
+  "ダッシュボード": 'id="dashboard"',
+  "瞬間英作文（Daily Review）": 'id="practiceBtn"',
+  "4段階評価": 'data-grade',
+  "ヒント": 'data-p="hint"',
+  "別の表現で言えた": 'id="pAlt"',
   "復習間隔": "srsIntervals",
-  "会話で使えた（Lv.3）": "data-used",
+  "Lv.3 への昇格条件": "dayFirstAnswers",
+  "当日の再学習（10分後）": "RELEARN_MS",
+  "学習履歴の保存": "store.log.push",
+  "旧記録のバックアップと移行": "V1_BACKUP_KEY",
+  "英文の詳細": 'id="detail"',
+  "会話で使えた": "data-used",
+  "お気に入り": "data-fav",
+  "苦手表現": "weakExpressions",
+  "分析": 'id="analytics"',
+  "ターゲット表現": "expressionData",
   "記録の書き出し・読み込み": 'id="exportBtn"',
   "LocalStorage保存": "localStorage.setItem",
-  "習得レベルでの絞り込み": 'id="levelFilter"',
+  "絞り込み（レベル・お気に入りなど）": 'id="levelFilter"',
   "件数表示": 'id="stats"',
   "日本語訳の表示切替": 'id="showJa"',
   "英文を隠す（日本語訳だけ表示）": 'id="hideEn"',
@@ -240,3 +343,7 @@ console.log(`  セッション: ${diff("sessions")}`);
 console.log(`  トピック:   ${diff("topics")}`);
 console.log(`  英文:       ${diff("sentences")}`);
 console.log(`  JSON と HTML の文数一致: ${generatedCounts.sentences} = ${after.sentences}`);
+const taggedSentences = Object.keys(expressionData.sentences || {}).length;
+console.log(`  ターゲット表現: ${Object.keys(expressionData.expressions || {}).length}種類（${taggedSentences}/${after.sentences}文に付与）`);
+if (taggedSentences < after.sentences) console.log(`  ⚠ ターゲット表現が未登録の英文: ${after.sentences - taggedSentences}文`);
+console.log(`  応用問題: ${exercises.length}問`);
