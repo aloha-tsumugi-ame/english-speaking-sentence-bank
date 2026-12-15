@@ -126,6 +126,15 @@
     .ja { display: block; margin-top: 5px; color: var(--muted); font-size: .84rem; font-weight: 500; line-height: 1.6; }
     .hide-ja .ja { display: none; }
     .sentence-row.done .ja { color: #a3ada8; }
+    .toggle:has(input:disabled) { opacity: .45; cursor: default; }
+    .reveal { display: none; }
+    .hide-en .has-ja .sentence-body { display: flex; flex-direction: column; align-items: flex-start; }
+    .hide-en .has-ja .ja { display: block; order: -1; margin-top: 0; color: var(--ink); font-size: clamp(1rem, 1.9vw, 1.1rem); font-weight: 650; line-height: 1.55; }
+    .hide-en .sentence-row.done.has-ja .ja { color: #8c9691; }
+    .hide-en .has-ja:not(.revealed) .sentence { display: none; }
+    .hide-en .has-ja.revealed .sentence { margin-top: 6px; }
+    .hide-en .has-ja .reveal { display: inline-flex; align-items: center; margin-top: 8px; padding: 3px 11px; border: 1px dashed #b9c8c0; border-radius: 8px; background: transparent; color: var(--green); font: inherit; font-size: .76rem; font-weight: 750; cursor: pointer; }
+    .hide-en .has-ja .reveal:hover { border-style: solid; border-color: var(--green); background: var(--green-pale); }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -150,7 +159,7 @@
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .check, .speak, .to-top, .calendar-card, .month-head { display: none !important; }
+      .toolbar-wrap, .utility, .check, .speak, .reveal, .to-top, .calendar-card, .month-head { display: none !important; }
       .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
@@ -205,6 +214,7 @@
       <p class="result" id="result" aria-live="polite"></p>
       <div class="toggles">
         <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
+        <label class="toggle"><input id="hideEn" type="checkbox"> 英文を隠す（日本語訳だけ表示）</label>
         <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
       </div>
     </div>
@@ -233,6 +243,22 @@
   showJaInput.addEventListener("change", () => {
     applyShowJa();
     try { localStorage.setItem(showJaKey, showJaInput.checked ? "1" : "0"); } catch (error) {}
+  });
+  // Japanese-only mode: hide the English of translated sentences and reveal them one at a time.
+  const hideEnKey = "english-sentence-bank-hide-en-v1";
+  const hideEnInput = document.getElementById("hideEn");
+  const revealed = new Set();
+  try { hideEnInput.checked = localStorage.getItem(hideEnKey) === "1"; } catch (error) {}
+  const applyHideEn = () => {
+    document.body.classList.toggle("hide-en", hideEnInput.checked);
+    showJaInput.disabled = hideEnInput.checked;
+  };
+  applyHideEn();
+  hideEnInput.addEventListener("change", () => {
+    revealed.clear();
+    applyHideEn();
+    render();
+    try { localStorage.setItem(hideEnKey, hideEnInput.checked ? "1" : "0"); } catch (error) {}
   });
   const totalTopics = bank.reduce((sum, day) => sum + day.topics.length, 0);
   const content = document.getElementById("content");
@@ -424,9 +450,10 @@
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
           if (!visibleIds.has(id)) return "";
           const done = completed.has(id);
-          return `<li class="sentence-row ${done ? "done" : ""}" data-id="${id}">
+          const shown = revealed.has(id);
+          return `<li class="sentence-row ${done ? "done" : ""} ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
             <button type="button" class="check" data-check="${id}" aria-label="習得チェック">✓</button>
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}</div></div>
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span><button type="button" class="reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : ""}</div></div>
             <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
           </li>`;
         }).join("");
@@ -456,6 +483,14 @@
   }
 
   function bindRows() {
+    document.querySelectorAll("[data-reveal]").forEach(button => button.addEventListener("click", () => {
+      const id = button.dataset.reveal;
+      revealed.has(id) ? revealed.delete(id) : revealed.add(id);
+      const row = button.closest(".sentence-row");
+      row.classList.toggle("revealed", revealed.has(id));
+      button.textContent = revealed.has(id) ? "英文を隠す" : "英文を表示";
+      button.setAttribute("aria-expanded", revealed.has(id));
+    }));
     document.querySelectorAll("[data-check]").forEach(button => button.addEventListener("click", () => {
       const id = button.dataset.check;
       completed.has(id) ? completed.delete(id) : completed.add(id);
@@ -483,8 +518,9 @@
   document.getElementById("randomBtn").addEventListener("click", () => {
     const pool = allSentences.filter(item => inPeriod(item.date));
     const item = pool[Math.floor(Math.random() * pool.length)];
-    state.query = item.text;
-    search.value = item.text;
+    const query = hideEnInput.checked && item.ja ? item.ja : item.text;
+    state.query = query;
+    search.value = query;
     render();
     requestAnimationFrame(() => document.querySelector(`[data-id="${item.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
   });

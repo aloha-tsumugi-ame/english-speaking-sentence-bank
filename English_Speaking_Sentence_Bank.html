@@ -126,6 +126,15 @@
     .ja { display: block; margin-top: 5px; color: var(--muted); font-size: .84rem; font-weight: 500; line-height: 1.6; }
     .hide-ja .ja { display: none; }
     .sentence-row.done .ja { color: #a3ada8; }
+    .toggle:has(input:disabled) { opacity: .45; cursor: default; }
+    .reveal { display: none; }
+    .hide-en .has-ja .sentence-body { display: flex; flex-direction: column; align-items: flex-start; }
+    .hide-en .has-ja .ja { display: block; order: -1; margin-top: 0; color: var(--ink); font-size: clamp(1rem, 1.9vw, 1.1rem); font-weight: 650; line-height: 1.55; }
+    .hide-en .sentence-row.done.has-ja .ja { color: #8c9691; }
+    .hide-en .has-ja:not(.revealed) .sentence { display: none; }
+    .hide-en .has-ja.revealed .sentence { margin-top: 6px; }
+    .hide-en .has-ja .reveal { display: inline-flex; align-items: center; margin-top: 8px; padding: 3px 11px; border: 1px dashed #b9c8c0; border-radius: 8px; background: transparent; color: var(--green); font: inherit; font-size: .76rem; font-weight: 750; cursor: pointer; }
+    .hide-en .has-ja .reveal:hover { border-style: solid; border-color: var(--green); background: var(--green-pale); }
     .speak { width: 31px; height: 31px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green); cursor: pointer; }
     .speak:hover { border-color: var(--green); background: var(--green-pale); }
     mark { padding: 0 .08em; border-radius: 4px; background: #fff09a; color: inherit; }
@@ -150,7 +159,7 @@
       body { background: #fff; font-size: 10pt; }
       .hero { padding: 15px 0; }
       h1 { font-size: 30pt; }
-      .toolbar-wrap, .utility, .check, .speak, .to-top, .calendar-card, .month-head { display: none !important; }
+      .toolbar-wrap, .utility, .check, .speak, .reveal, .to-top, .calendar-card, .month-head { display: none !important; }
       .hero { display: block; }
       .shell { width: 100%; }
       .date-block { break-before: page; margin-top: 0; }
@@ -205,6 +214,7 @@
       <p class="result" id="result" aria-live="polite"></p>
       <div class="toggles">
         <label class="toggle"><input id="showJa" type="checkbox" checked> 日本語訳を表示</label>
+        <label class="toggle"><input id="hideEn" type="checkbox"> 英文を隠す（日本語訳だけ表示）</label>
         <label class="toggle"><input id="hideDone" type="checkbox"> チェック済みを隠す</label>
       </div>
     </div>
@@ -3215,43 +3225,53 @@
           "sentences": [
             [
               1,
-              "I love the countryside, but at the same time, I enjoy the vibe of big cities."
+              "I love the countryside, but at the same time, I enjoy the vibe of big cities.",
+              "田舎が大好きだけど、同時に大都市の雰囲気も楽しい。"
             ],
             [
               2,
-              "There's something about the countryside that makes me feel at ease."
+              "There's something about the countryside that makes me feel at ease.",
+              "田舎には、なんだか気持ちを落ち着かせてくれるものがある。"
             ],
             [
               3,
-              "It's hard to put into words how I feel."
+              "It's hard to put into words how I feel.",
+              "自分の気持ちをうまく言葉にするのは難しい。"
             ],
             [
               4,
-              "The beautiful scenery is one of the reasons I love the countryside."
+              "The beautiful scenery is one of the reasons I love the countryside.",
+              "景色がきれいなのも、田舎が好きな理由の一つだ。"
             ],
             [
               5,
-              "What I like about the countryside is all the greenery."
+              "What I like about the countryside is all the greenery.",
+              "田舎の好きなところは、緑がたくさんあるところ。"
             ],
             [
               6,
-              "I'm not sure which color I like the most, but green is the first thing that pops into my head."
+              "I'm not sure which color I like the most, but green is the first thing that pops into my head.",
+              "どの色が一番好きかはわからないけど、真っ先に頭に浮かぶのは緑かな。"
             ],
             [
               7,
-              "I'm pretty good at sniffing out hidden gems when I travel."
+              "I'm pretty good at sniffing out hidden gems when I travel.",
+              "旅行先で穴場を見つけるのはけっこう得意だ。"
             ],
             [
               8,
-              "Just because a place is rural doesn't mean it's a good place to visit."
+              "Just because a place is rural doesn't mean it's a good place to visit.",
+              "田舎だからといって、行く価値のある場所だとは限らない。"
             ],
             [
               9,
-              "Popular tourist spots aren't necessarily the best places to visit."
+              "Popular tourist spots aren't necessarily the best places to visit.",
+              "人気の観光地が、必ずしも一番行く価値のある場所とは限らない。"
             ],
             [
               10,
-              "Both cities and rural areas have their own upsides and downsides."
+              "Both cities and rural areas have their own upsides and downsides.",
+              "都会にも田舎にも、それぞれ良いところと悪いところがある。"
             ]
           ]
         },
@@ -3260,51 +3280,63 @@
           "sentences": [
             [
               11,
-              "Living in Tokyo comes with some trade-offs."
+              "Living in Tokyo comes with some trade-offs.",
+              "東京に住むのには、引き換えにしなきゃいけないこともある。"
             ],
             [
               12,
-              "Tokyo has so much to offer."
+              "Tokyo has so much to offer.",
+              "東京には楽しめるものがたくさんある。"
             ],
             [
               13,
-              "There's a wide variety of things to do in Tokyo."
+              "There's a wide variety of things to do in Tokyo.",
+              "東京ではいろんなことができる。"
             ],
             [
               14,
-              "The trains are packed every morning."
+              "The trains are packed every morning.",
+              "毎朝、電車はぎゅうぎゅう詰めだ。"
             ],
             [
               15,
-              "I sometimes feel overwhelmed by the crowds in Shibuya."
+              "I sometimes feel overwhelmed by the crowds in Shibuya.",
+              "渋谷の人混みには、ときどき圧倒されてしまう。"
             ],
             [
               16,
-              "I love stumbling on little cafés in unfamiliar neighborhoods."
+              "I love stumbling on little cafés in unfamiliar neighborhoods.",
+              "知らない街で小さなカフェにたまたま出会うのが大好きだ。"
             ],
             [
               17,
-              "I love coming across interesting shops when I walk around Tokyo."
+              "I love coming across interesting shops when I walk around Tokyo.",
+              "東京を歩き回っていて、面白いお店に出くわすのが大好きだ。"
             ],
             [
               18,
-              "Walking around familiar neighborhoods can bring back a lot of memories."
+              "Walking around familiar neighborhoods can bring back a lot of memories.",
+              "なじみのある街を歩くと、いろんな思い出がよみがえってくることがある。"
             ],
             [
               19,
-              "Seeing all those restaurants makes me want to try every single one of them."
+              "Seeing all those restaurants makes me want to try every single one of them.",
+              "あれだけたくさんのお店を見ると、一軒残らず全部行ってみたくなる。"
             ],
             [
               20,
-              "Each restaurant has its own specialty."
+              "Each restaurant has its own specialty.",
+              "どのお店にも、それぞれ自慢の一品がある。"
             ],
             [
               21,
-              "Finding hidden gems is one of my strong suits."
+              "Finding hidden gems is one of my strong suits.",
+              "穴場を見つけるのは、私の得意なことの一つだ。"
             ],
             [
               25,
-              "I'd love to try the signature dish at every restaurant I visit."
+              "I'd love to try the signature dish at every restaurant I visit.",
+              "行くお店ごとに、看板メニューを食べてみたい。"
             ]
           ]
         },
@@ -3313,15 +3345,18 @@
           "sentences": [
             [
               22,
-              "Just go with the flow and keep the conversation going."
+              "Just go with the flow and keep the conversation going.",
+              "流れに身を任せて、会話を続けて。"
             ],
             [
               23,
-              "I didn't mean to interrupt you."
+              "I didn't mean to interrupt you.",
+              "話を遮るつもりはなかったんだ。"
             ],
             [
               24,
-              "Like I said, the countryside makes me feel calm, if that makes sense."
+              "Like I said, the countryside makes me feel calm, if that makes sense.",
+              "さっきも言ったけど、田舎にいると心が落ち着くんだよね、言いたいこと伝わるかな？"
             ]
           ]
         }
@@ -3335,51 +3370,63 @@
           "sentences": [
             [
               1,
-              "Can you tell me about Kurokawa Station in Kawasaki, Kanagawa?"
+              "Can you tell me about Kurokawa Station in Kawasaki, Kanagawa?",
+              "神奈川県川崎市の黒川駅について教えてくれない？"
             ],
             [
               2,
-              "I'd like to learn more about the history of the area."
+              "I'd like to learn more about the history of the area.",
+              "この辺りの歴史をもっと知りたいな。"
             ],
             [
               3,
-              "I'm more interested in the history of the area."
+              "I'm more interested in the history of the area.",
+              "どちらかというと、この辺りの歴史に興味があるんだ。"
             ],
             [
               4,
-              "I recently moved to Haruhino."
+              "I recently moved to Haruhino.",
+              "最近、はるひ野に引っ越したんだ。"
             ],
             [
               5,
-              "I live near Haruhino Station."
+              "I live near Haruhino Station.",
+              "はるひ野駅の近くに住んでるんだ。"
             ],
             [
               6,
-              "Haruhino Station is right next to Kurokawa Station."
+              "Haruhino Station is right next to Kurokawa Station.",
+              "はるひ野駅は黒川駅のすぐ隣なんだ。"
             ],
             [
               12,
-              "What was Kurokawa famous for?"
+              "What was Kurokawa famous for?",
+              "黒川は何で有名だったの？"
             ],
             [
               13,
-              "What was Kurokawa known for?"
+              "What was Kurokawa known for?",
+              "黒川は何で知られていたの？"
             ],
             [
               19,
-              "I wonder if there are any historical buildings left in Kurokawa."
+              "I wonder if there are any historical buildings left in Kurokawa.",
+              "黒川に歴史的な建物って残ってるのかな。"
             ],
             [
               20,
-              "I'd like to read up on the history of my neighborhood."
+              "I'd like to read up on the history of my neighborhood.",
+              "自分が住んでる地域の歴史を調べてみたいな。"
             ],
             [
               21,
-              "Speaking of which, when did Haruhino Station open?"
+              "Speaking of which, when did Haruhino Station open?",
+              "そういえば、はるひ野駅っていつ開業したの？"
             ],
             [
               22,
-              "What was this area like 100 years ago?"
+              "What was this area like 100 years ago?",
+              "100年前、この辺りはどんな感じだったの？"
             ]
           ]
         },
@@ -3388,43 +3435,53 @@
           "sentences": [
             [
               7,
-              "Sorry, I didn't catch that."
+              "Sorry, I didn't catch that.",
+              "ごめん、聞き取れなかった。"
             ],
             [
               8,
-              "Could you say that again?"
+              "Could you say that again?",
+              "もう一回言ってくれない？"
             ],
             [
               9,
-              "What did you just say?"
+              "What did you just say?",
+              "今、何て言った？"
             ],
             [
               10,
-              "Hold on for a second."
+              "Hold on for a second.",
+              "ちょっと待って。"
             ],
             [
               11,
-              "Hang on a sec."
+              "Hang on a sec.",
+              "ちょっと待ってね。"
             ],
             [
               14,
-              "What does charcoal mean?"
+              "What does charcoal mean?",
+              "「charcoal」ってどういう意味？"
             ],
             [
               15,
-              "How do you say that in Japanese?"
+              "How do you say that in Japanese?",
+              "それって日本語で何て言うの？"
             ],
             [
               16,
-              "What's it called?"
+              "What's it called?",
+              "それって何ていう名前？"
             ],
             [
               17,
-              "Sorry to interrupt."
+              "Sorry to interrupt.",
+              "話の途中でごめん。"
             ],
             [
               18,
-              "Okay, go on."
+              "Okay, go on.",
+              "わかった、続けて。"
             ]
           ]
         }
@@ -3683,6 +3740,22 @@
     applyShowJa();
     try { localStorage.setItem(showJaKey, showJaInput.checked ? "1" : "0"); } catch (error) {}
   });
+  // Japanese-only mode: hide the English of translated sentences and reveal them one at a time.
+  const hideEnKey = "english-sentence-bank-hide-en-v1";
+  const hideEnInput = document.getElementById("hideEn");
+  const revealed = new Set();
+  try { hideEnInput.checked = localStorage.getItem(hideEnKey) === "1"; } catch (error) {}
+  const applyHideEn = () => {
+    document.body.classList.toggle("hide-en", hideEnInput.checked);
+    showJaInput.disabled = hideEnInput.checked;
+  };
+  applyHideEn();
+  hideEnInput.addEventListener("change", () => {
+    revealed.clear();
+    applyHideEn();
+    render();
+    try { localStorage.setItem(hideEnKey, hideEnInput.checked ? "1" : "0"); } catch (error) {}
+  });
   const totalTopics = bank.reduce((sum, day) => sum + day.topics.length, 0);
   const content = document.getElementById("content");
   const search = document.getElementById("search");
@@ -3873,9 +3946,10 @@
           const id = `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`;
           if (!visibleIds.has(id)) return "";
           const done = completed.has(id);
-          return `<li class="sentence-row ${done ? "done" : ""}" data-id="${id}">
+          const shown = revealed.has(id);
+          return `<li class="sentence-row ${done ? "done" : ""} ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
             <button type="button" class="check" data-check="${id}" aria-label="習得チェック">✓</button>
-            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span>` : ""}</div></div>
+            <div class="sentence-wrap"><span class="sentence-number">${number}.</span><div class="sentence-body"><span class="sentence" lang="en">${highlight(text)}</span>${ja ? `<span class="ja">${highlight(ja)}</span><button type="button" class="reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : ""}</div></div>
             <button type="button" class="speak" data-speak="${escapeHtml(text)}" aria-label="英文を読み上げる">${speakerIcon}</button>
           </li>`;
         }).join("");
@@ -3905,6 +3979,14 @@
   }
 
   function bindRows() {
+    document.querySelectorAll("[data-reveal]").forEach(button => button.addEventListener("click", () => {
+      const id = button.dataset.reveal;
+      revealed.has(id) ? revealed.delete(id) : revealed.add(id);
+      const row = button.closest(".sentence-row");
+      row.classList.toggle("revealed", revealed.has(id));
+      button.textContent = revealed.has(id) ? "英文を隠す" : "英文を表示";
+      button.setAttribute("aria-expanded", revealed.has(id));
+    }));
     document.querySelectorAll("[data-check]").forEach(button => button.addEventListener("click", () => {
       const id = button.dataset.check;
       completed.has(id) ? completed.delete(id) : completed.add(id);
@@ -3932,8 +4014,9 @@
   document.getElementById("randomBtn").addEventListener("click", () => {
     const pool = allSentences.filter(item => inPeriod(item.date));
     const item = pool[Math.floor(Math.random() * pool.length)];
-    state.query = item.text;
-    search.value = item.text;
+    const query = hideEnInput.checked && item.ja ? item.ja : item.text;
+    state.query = query;
+    search.value = query;
     render();
     requestAnimationFrame(() => document.querySelector(`[data-id="${item.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
   });

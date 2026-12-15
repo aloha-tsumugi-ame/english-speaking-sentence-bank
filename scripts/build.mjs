@@ -208,6 +208,7 @@ const requiredFeatures = {
   "習得済みの非表示": 'id="hideDone"',
   "件数表示": 'id="stats"',
   "日本語訳の表示切替": 'id="showJa"',
+  "英文を隠す（日本語訳だけ表示）": 'id="hideEn"',
   "学習カレンダー": 'id="calendar"',
   "連続記録": "streakInfo",
 };
