@@ -3108,5 +3108,108 @@
         ]
       }
     ]
+  },
+  {
+    "date": "2026-12-15",
+    "topics": [
+      {
+        "title": "Kurokawa & Haruhino Local History",
+        "sentences": [
+          [
+            1,
+            "Can you tell me about Kurokawa Station in Kawasaki, Kanagawa?"
+          ],
+          [
+            2,
+            "I'd like to learn more about the history of the area."
+          ],
+          [
+            3,
+            "I'm more interested in the history of the area."
+          ],
+          [
+            4,
+            "I recently moved to Haruhino."
+          ],
+          [
+            5,
+            "I live near Haruhino Station."
+          ],
+          [
+            6,
+            "Haruhino Station is right next to Kurokawa Station."
+          ],
+          [
+            12,
+            "What was Kurokawa famous for?"
+          ],
+          [
+            13,
+            "What was Kurokawa known for?"
+          ],
+          [
+            19,
+            "I wonder if there are any historical buildings left in Kurokawa."
+          ],
+          [
+            20,
+            "I'd like to read up on the history of my neighborhood."
+          ],
+          [
+            21,
+            "Speaking of which, when did Haruhino Station open?"
+          ],
+          [
+            22,
+            "What was this area like 100 years ago?"
+          ]
+        ]
+      },
+      {
+        "title": "Conversation Phrases",
+        "sentences": [
+          [
+            7,
+            "Sorry, I didn't catch that."
+          ],
+          [
+            8,
+            "Could you say that again?"
+          ],
+          [
+            9,
+            "What did you just say?"
+          ],
+          [
+            10,
+            "Hold on for a second."
+          ],
+          [
+            11,
+            "Hang on a sec."
+          ],
+          [
+            14,
+            "What does charcoal mean?"
+          ],
+          [
+            15,
+            "How do you say that in Japanese?"
+          ],
+          [
+            16,
+            "What's it called?"
+          ],
+          [
+            17,
+            "Sorry to interrupt."
+          ],
+          [
+            18,
+            "Okay, go on."
+          ]
+        ]
+      }
+    ]
   }
 ]
