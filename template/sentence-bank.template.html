@@ -129,6 +129,7 @@
     .lv-3 { background: #dce8fb; color: #1d4f91; }
     .lv-4 { background: #2e9a68; color: #fff; }
     .lv.due { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--orange); }
+    .c-app { background: #8a63d2; fill: #8a63d2; }
     .c-0 { background: #dfe6e2; fill: #dfe6e2; } .c-1 { background: #e5675a; fill: #e5675a; } .c-2 { background: #f0a050; fill: #f0a050; } .c-3 { background: #4a86d4; fill: #4a86d4; } .c-4 { background: #2e9a68; fill: #2e9a68; }
     .sentence-wrap { min-width: 0; display: grid; grid-template-columns: 2.1em minmax(0, 1fr); column-gap: 5px; align-items: baseline; }
     .sentence-number { color: var(--green); font-size: .78rem; font-weight: 900; }
@@ -213,6 +214,26 @@
     .p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 20px 0 0; color: var(--muted); font-size: .78rem; font-weight: 650; }
     .p-tag { padding: 2px 9px; border-radius: 99px; background: #eef2f0; color: var(--muted); font-size: .72rem; font-weight: 850; }
     .p-tag.t-0 { border: 1px dashed #c4d0c9; background: #fff; } .p-tag.t-1 { background: #fde0dc; color: #b42318; } .p-tag.t-2 { background: #feead6; color: #a34a0c; } .p-tag.t-3 { background: #dce8fb; color: #1d4f91; } .p-tag.t-4 { background: #2e9a68; color: #fff; }
+    .p-tag.t-app { background: #efe8fb; color: #5b3aa0; }
+    .p-situation { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid #8a63d2; border-radius: 4px 12px 12px 4px; background: #f7f3fd; font-size: 1rem; font-weight: 650; line-height: 1.7; }
+    .p-answer-label { margin-top: 16px; }
+    .p-answer-label + .p-answer { margin-top: 4px; }
+    .p-origin small { display: block; color: var(--muted); font-size: .74rem; }
+    .use-tag { flex: 0 0 auto; padding: 1px 8px; border-radius: 99px; font-size: .7rem; font-weight: 850; }
+    .use-tag.used { background: #2e9a68; color: #fff; }
+    .use-tag.attempted { background: #feead6; color: #a34a0c; }
+    .use-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .use-table td { padding: 6px 6px 6px 0; border-top: 1px dashed var(--line); vertical-align: top; }
+    .use-table tr:first-child td { border-top: 0; }
+    .use-table td small { display: block; color: var(--muted); font-family: ui-serif, Georgia, serif; font-size: .78rem; }
+    .use-table td:last-child { color: var(--muted); white-space: nowrap; text-align: right; }
+    .an-gap { margin-top: 18px; }
+    .d-app { height: 26px; margin-left: auto; padding-inline: 10px; font-size: .74rem; }
+    .d-exp { align-items: center; padding: 3px 0; }
+    .d-uses { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: .84rem; }
+    .d-uses li { display: flex; align-items: flex-start; gap: 8px; }
+    .d-quote { display: block; font-family: ui-serif, Georgia, serif; }
+    .d-uses small { display: block; color: var(--muted); font-size: .74rem; }
     .p-ja { margin: 14px 0 0; font-size: clamp(1.2rem, 3.4vw, 1.55rem); font-weight: 750; line-height: 1.55; }
     .p-hints { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
     .p-hints li { padding: 8px 12px; border-radius: 10px; background: #fff8e6; font-size: .86rem; font-weight: 650; }
@@ -392,6 +413,7 @@
         </select> 文/日</label>
         <label>新しい英文の順番 <select id="newOrder"><option value="newest">新しい日付から</option><option value="oldest">古い日付から</option></select></label>
         <label>復習が <select id="backlogPause"><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option><option value="0">（止めない）</option></select> 文以上なら新しい英文を止める</label>
+        <label>応用英作文 <select id="appPerDay"><option value="0">0</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select> 問/日</label>
         <label>1日の目標 <select id="dailyMinutes"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="45">45</option><option value="60">60</option></select> 分</label>
       </div>
       <div class="pp-row">
@@ -446,6 +468,8 @@
 
   const state = { month: "all", date: "all", query: "", level: "all" };
   const expressionData = __EXPRESSION_DATA__;
+  const exerciseData = __EXERCISE_DATA__;
+  const conversationData = __CONVERSATION_DATA__;
   const allSentences = bank.flatMap(day => day.topics.flatMap((topic, topicIndex) => topic.sentences.map(([number, text, ja], sentenceIndex) => ({
     id: `${day.date}-${topicIndex + 1}-${sentenceIndex + 1}`,
     date: day.date, topic: topic.title, topicIndex, number, text, ja: ja || ""
@@ -464,6 +488,21 @@
       sentencesByExpression.get(exp.id).push(item.id);
     }
   }
+  // Application exercises (data/exercises.json): generated practice sentences, kept apart from the originals.
+  const exerciseById = new Map(exerciseData.map(exercise => [exercise.id, exercise]));
+  const exercisesByExpression = new Map();
+  for (const exercise of exerciseData) {
+    if (!exercisesByExpression.has(exercise.expressionId)) exercisesByExpression.set(exercise.expressionId, []);
+    exercisesByExpression.get(exercise.expressionId).push(exercise);
+  }
+  // Expressions used in real conversations, found in Full Feedback (data/conversation-uses.json).
+  const usesByExpression = new Map();
+  for (const use of conversationData) {
+    if (!usesByExpression.has(use.expressionId)) usesByExpression.set(use.expressionId, []);
+    usesByExpression.get(use.expressionId).push(use);
+  }
+  const feedbackUsed = new Set(conversationData.filter(use => use.status === "used").map(use => use.expressionId));
+  const firstSeen = expressionId => (sentencesByExpression.get(expressionId) || []).map(id => itemById.get(id).date).sort()[0];
   const showJaKey = "english-sentence-bank-show-ja-v1";
   const showJaInput = document.getElementById("showJa");
   try { showJaInput.checked = localStorage.getItem(showJaKey) !== "0"; } catch (error) {}
@@ -542,7 +581,7 @@
       case "under3": return (card?.lv ?? 0) < 3;
       case "weak": return item.exps.some(exp => weak.has(exp.id));
       case "fav": return isFav(item.id);
-      case "used": return !!srs.used[item.id];
+      case "used": return isUsedInConversation(item.id);
       default: return (card?.lv ?? 0) === +state.level;
     }
   }
@@ -643,17 +682,18 @@
   const V1_KEY = "english-sentence-bank-srs-v1";
   const V1_BACKUP_KEY = "english-sentence-bank-srs-v1-backup";
   const LEGACY_CHECK_KEY = "english-sentence-bank-completed-v1";
-  const defaultSettings = { newPerDay: 5, newOrder: "newest", backlogPause: 50, dailyMinutes: 20 };
+  const defaultSettings = { newPerDay: 5, newOrder: "newest", backlogPause: 50, dailyMinutes: 20, appPerDay: 5 };
   const addDays = (date, days) => fromUTC(toUTC(date) + days * DAY_MS);
   const intervalLabel = days => days === 0 ? "10分後" : days === 1 ? "明日" : `${days}日後`;
   const round1 = value => value == null ? null : Math.round(value * 10) / 10;
   const readStorage = key => { try { return localStorage.getItem(key); } catch (error) { return null; } };
   const parseJSON = text => { try { return JSON.parse(text); } catch (error) { return null; } };
-  const blankStore = () => ({ version: 2, cards: {}, log: [], favorites: [], used: {}, dayStart: {}, settings: { ...defaultSettings } });
+  const blankStore = () => ({ version: 2, cards: {}, log: [], favorites: [], used: {}, dayStart: {}, appliedUses: [], settings: { ...defaultSettings } });
   // Answers that decide the schedule: not the extra in-session repetitions after Again, not same-day repeats.
   const countsForSchedule = entry => entry.r != null && entry.mode !== "relearn" && entry.mode !== "repeat";
   const isSuccess = entry => entry.r >= 3 && !entry.hint && !entry.alt;
   let srs = loadStore();
+  syncFeedbackUses();
 
   function normalizeStore(store) {
     const fresh = blankStore();
@@ -664,6 +704,7 @@
       favorites: Array.isArray(store.favorites) ? store.favorites : [],
       used: store.used && typeof store.used === "object" ? store.used : {},
       dayStart: store.dayStart && typeof store.dayStart === "object" ? store.dayStart : {},
+      appliedUses: Array.isArray(store.appliedUses) ? store.appliedUses : [],
       settings: { ...fresh.settings, ...(store.settings || {}) },
     };
   }
@@ -742,7 +783,7 @@
       const lastThree = [...dayFirstAnswers(store, id, date), { r: rating, hint: options.hint, alt: options.alt }].slice(-3);
       if (lastThree.length === 3 && lastThree.every(isSuccess) && lastThree.filter(entry => entry.r === 4).length >= 2) lv = 3;
     }
-    if (lv === 3 && store.used[id]?.length) lv = 4;           // already used in a real conversation
+    if (lv === 3 && activeEvidence(store, id)) lv = 4;        // used in a real conversation, or in 2 application exercises
     let days = srsIntervals[from][effective - 1];
     if (from >= 3 && effective >= 3) days = Math.max(days, Math.round((card?.ivl || 0) * (effective === 4 ? 2 : 1.5)));
     return { from, lv, days: Math.min(days, MAX_INTERVAL) };
@@ -791,8 +832,86 @@
     const index = store.log.findLastIndex(entry => entry.id === id && entry.mode === "used" && entry.d === date);
     if (index >= 0) {
       store.log.splice(index, 1);
-      if (store.cards[id]?.lv === 4 && !store.used[id]) store.cards[id].lv = 3;
+      if (store.cards[id]?.lv === 4 && !activeEvidence(store, id)) store.cards[id].lv = 3;
     }
+  }
+
+  // ---------- Lv.4 (Active): real conversation use or application success ----------
+  // Distinct application exercises of an expression answered successfully (Good/Easy, no hint, target expression used).
+  function appSuccesses(store, expressionId) {
+    const ids = new Set();
+    for (const entry of store.log) if (entry.kind === "app" && entry.exp === expressionId && isSuccess(entry)) ids.add(entry.ex);
+    return ids;
+  }
+  // Why a sentence may be Lv.4: used in a conversation (button or Full Feedback), or its expression succeeded in 2 different exercises.
+  function activeEvidence(store, id) {
+    if (store.used[id]?.length) return "conversation";
+    const exps = itemById.get(id)?.exps || [];
+    if (exps.some(exp => feedbackUsed.has(exp.id))) return "feedback";
+    if (exps.some(exp => appSuccesses(store, exp.id).size >= 2)) return "application";
+    return null;
+  }
+  function promoteToActive(store, ids, reason) {
+    let count = 0;
+    for (const id of ids) {
+      const card = store.cards[id];
+      if (card?.lv !== 3 || !activeEvidence(store, id)) continue;
+      card.lv = 4;
+      store.log.push({ id, at: new Date().toISOString(), d: today, mode: "active", reason, r: null, from: 3, to: 4 });
+      count++;
+    }
+    return count;
+  }
+  // Each Full Feedback record lifts the Lv.3 sentences of its expression once (later ones are lifted when they reach Lv.3).
+  function syncFeedbackUses() {
+    let changed = false;
+    for (const use of conversationData) {
+      const key = `${use.date}|${use.expressionId}`;
+      if (use.status !== "used" || srs.appliedUses.includes(key)) continue;
+      promoteToActive(srs, sentencesByExpression.get(use.expressionId) || [], "feedback");
+      srs.appliedUses.push(key);
+      changed = true;
+    }
+    if (changed) writeStore(srs);   // runs right after loading, before saveStore is defined
+  }
+  const isUsedInConversation = id => !!srs.used[id]?.length || (itemById.get(id)?.exps || []).some(exp => feedbackUsed.has(exp.id));
+
+  // ---------- application exercises (応用英作文) ----------
+  function exerciseItem(exercise) {
+    return {
+      id: exercise.id, kind: "app", exercise,
+      ja: exercise.prompt, text: exercise.answer, topic: exercise.genre,
+      exps: [{ id: exercise.expressionId, span: exercise.span, ...expressionData.expressions[exercise.expressionId] }],
+      source: itemById.get(exercise.sourceSentenceId) || null,
+    };
+  }
+  // Exercises unlock when a sentence with the expression reaches Lv.2. One exercise per expression per day;
+  // an exercise comes back 3 days after a miss, or 30 days after a success. Lv.3 expressions first (closest to Lv.4).
+  function appPlan() {
+    const lastAnswer = new Map();
+    for (const entry of srs.log) if (entry.kind === "app") lastAnswer.set(entry.ex, entry);
+    const doneToday = new Set(srs.log.filter(entry => entry.kind === "app" && entry.d === today).map(entry => entry.exp));
+    const weak = new Set(weakExpressions().map(exp => exp.id));
+    const candidates = [];
+    for (const [expressionId, exercises] of exercisesByExpression) {
+      if (doneToday.has(expressionId)) continue;
+      const ids = (sentencesByExpression.get(expressionId) || []).filter(id => inPeriod(itemById.get(id).date));
+      if (!ids.length) continue;
+      const best = Math.max(...ids.map(levelOf));
+      if (best < 2) continue;
+      const ready = exercises.filter(exercise => {
+        const last = lastAnswer.get(exercise.id);
+        return !last || last.d <= addDays(today, isSuccess(last) ? -30 : -3);
+      });
+      if (!ready.length) continue;
+      const unseen = ready.filter(exercise => !lastAnswer.has(exercise.id));
+      const pick = (unseen.length ? unseen : ready)[Math.floor(Math.random() * (unseen.length || ready.length))];
+      const proven = appSuccesses(srs, expressionId).size >= 2;
+      candidates.push({ exercise: pick, score: (best === 3 ? 0 : best === 2 ? 1 : 2) + (proven ? 3 : 0) - (weak.has(expressionId) ? .5 : 0) });
+    }
+    shuffle(candidates).sort((a, b) => a.score - b.score);
+    const left = Math.max(0, srs.settings.appPerDay - doneToday.size);
+    return { items: candidates.slice(0, left).map(candidate => exerciseItem(candidate.exercise)), available: candidates.length };
   }
 
   const isFav = id => srs.favorites.includes(id);
@@ -812,11 +931,12 @@
     const recent = new Map();
     for (const entry of srs.log) {
       if (!countsForSchedule(entry)) continue;
-      for (const exp of itemById.get(entry.id)?.exps || []) {
-        const list = recent.get(exp.id) || [];
+      const expressionIds = entry.kind === "app" ? [entry.exp] : (itemById.get(entry.id)?.exps || []).map(exp => exp.id);
+      for (const expressionId of expressionIds) {
+        const list = recent.get(expressionId) || [];
         list.push(isSuccess(entry));
         if (list.length > 10) list.shift();
-        recent.set(exp.id, list);
+        recent.set(expressionId, list);
       }
     }
     return [...recent]
@@ -866,7 +986,7 @@
   function answerStats() {
     const stats = new Map();
     for (const entry of srs.log) {
-      if (!countsForSchedule(entry)) continue;
+      if (!entry.id || !countsForSchedule(entry)) continue;
       const stat = stats.get(entry.id) || { n: 0, success: 0 };
       stat.n++;
       if (isSuccess(entry)) stat.success++;
@@ -917,7 +1037,8 @@
       saveStore();
     }
     const plan = reviewPlan();
-    const total = plan.relearn.length + plan.overdue.length + plan.dueToday.length + plan.fresh.length;
+    const apps = appPlan();
+    const total = plan.relearn.length + plan.overdue.length + plan.dueToday.length + plan.fresh.length + apps.items.length;
     const seconds = averageSeconds();
     const minutes = count => count ? Math.max(1, Math.round(count * seconds / 60)) : 0;
     const days = practiceDays();
@@ -928,11 +1049,12 @@
       ["c-2", "復習期限を過ぎた英文", plan.overdue.length],
       ["c-3", "今日が復習期限の英文", plan.dueToday.length],
       ["c-0", "新しい英文", plan.fresh.length],
+      ["c-app", "応用英作文", apps.items.length, "問"],
     ];
     document.getElementById("dToday").innerHTML = `
       <p class="dash-big"><b>${total}</b>sentences</p>
       <p class="dash-meta">推定 ${minutes(total)}分 · ${streak ? `練習 ${streak}日連続` : "今日から練習を始めよう"} · 今日 ${todayMinutes}/${srs.settings.dailyMinutes}分</p>
-      <ul class="dash-menu">${menu.map(([color, label, count]) => `<li><i class="dot ${color}"></i>${label}<b>${count}文</b></li>`).join("")}</ul>`;
+      <ul class="dash-menu">${menu.map(([color, label, count, unit = "文"]) => `<li><i class="dot ${color}"></i>${label}<b>${count}${unit}</b></li>`).join("")}</ul>`;
     const button = document.getElementById("practiceBtn");
     button.disabled = !total;
     button.textContent = total ? "Start Review →" : "今日の復習は完了";
@@ -958,13 +1080,15 @@
 
   function renderAnalytics() {
     if (!document.getElementById("analytics").open) return;
-    const answers = srs.log.filter(countsForSchedule);
+    const answers = srs.log.filter(entry => entry.id && countsForSchedule(entry));
+    const appAnswers = srs.log.filter(entry => entry.kind === "app");
+    const appExpressions = new Set(appAnswers.filter(isSuccess).map(entry => entry.exp));
     const cards = Object.entries(srs.cards).filter(([id]) => itemById.has(id)).map(([, card]) => card);
     const practiced = cards.filter(card => card.lv >= 1).length;
     const automatic = cards.filter(card => card.lv >= 3).length;
     const active = cards.filter(card => card.lv === 4).length;
     const usedIds = Object.keys(srs.used).filter(id => itemById.has(id));
-    const usedExpressions = new Set(usedIds.flatMap(id => itemById.get(id).exps.map(exp => exp.id)));
+    const usedExpressions = new Set([...usedIds.flatMap(id => itemById.get(id).exps.map(exp => exp.id)), ...feedbackUsed]);
     const reviewedToday = answers.filter(entry => entry.d === today && entry.mode !== "new").length;
     const dayStart = srs.dayStart[today] || 0;
     const expressionIds = Object.keys(expressionData.expressions);
@@ -974,8 +1098,9 @@
       ["実践可能率", pct(active, practiced), `Lv.4 ${active}文`],
       ["自力回答率", pct(answers.filter(isSuccess).length, answers.length), "ヒントなしの Good・Easy"],
       ["即答率", pct(answers.filter(entry => entry.r === 4 && isSuccess(entry)).length, answers.length), "Easy の割合"],
-      ["別の表現で言えた", `${answers.filter(entry => entry.alt).length}回`, "意味は伝わった回答"],
-      ["会話で使えた表現", `${usedExpressions.size}種類`, `${usedIds.length}文`],
+      ["応用成功率", pct(appAnswers.filter(isSuccess).length, appAnswers.length), `成功した表現 ${appExpressions.size}種類`],
+      ["別の表現で言えた", `${[...answers, ...appAnswers].filter(entry => entry.alt).length}回`, "意味は伝わった回答"],
+      ["会話で使えた表現", `${usedExpressions.size}種類`, "ボタンと Full Feedback の記録"],
       ["今日の復習消化率", dayStart ? pct(Math.min(reviewedToday, dayStart), dayStart) : "—", `朝の時点の期限 ${dayStart}文`],
       ["自動化した表現", `${masteredExpressions}/${expressionIds.length}`, "全文が Lv.3以上の表現"],
     ];
@@ -984,7 +1109,8 @@
       <div class="an-grid">
         <div class="chart"><p class="an-title">自動化済み（Lv.3以上）の英文数 · 週ごと</p>${trendChart()}</div>
         <div><p class="an-title">${monthLabel(thisMonth)}の成果</p>${monthTable()}</div>
-      </div>`;
+      </div>
+      <p class="an-title an-gap">会話での使用（Full Feedback から照合）</p>${conversationTable()}`;
   }
 
   function trendChart() {
@@ -994,7 +1120,7 @@
     const level = new Map();
     let cursor = 0;
     const values = ends.map(end => {
-      while (cursor < entries.length && entries[cursor].d <= end) { level.set(entries[cursor].id, entries[cursor].to); cursor++; }
+      while (cursor < entries.length && entries[cursor].d <= end) { if (entries[cursor].id && entries[cursor].to != null) level.set(entries[cursor].id, entries[cursor].to); cursor++; }
       return [...level.values()].filter(lv => lv >= 3).length;
     });
     const width = 320, height = 150, top = 16, bottom = 20, step = (width - 8) / ends.length;
@@ -1011,17 +1137,34 @@
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="週ごとの自動化済み英文数: ${values.join(", ")}">${bars}</svg>${note}`;
   }
 
+  function conversationTable() {
+    if (!conversationData.length) return `<p class="dash-empty">Full Feedback を渡すと、登録済みの表現を会話で使えたかを照合してここに表示します。</p>`;
+    const rows = [...conversationData].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).map(use => {
+      const exp = expressionData.expressions[use.expressionId];
+      const first = firstSeen(use.expressionId);
+      return `<tr><td>${dayLabel(use.date)}</td><td><b>${escapeHtml(exp.expression)}</b><small>${escapeHtml(use.quote)}</small></td>
+        <td><span class="use-tag ${use.status}">${use.status === "used" ? "使えた" : "挑戦"}</span></td>
+        <td>${first && first < use.date ? `初出 ${dayLabel(first)}` : "同じ日"}</td></tr>`;
+    }).join("");
+    return `<table class="use-table"><tbody>${rows}</tbody></table>`;
+  }
+
   function monthTable() {
     const entries = srs.log.filter(entry => entry.d.startsWith(thisMonth));
     const reached = level => new Set(entries.filter(entry => entry.to >= level && levelOf(entry.id) >= level).map(entry => entry.id)).size;
     const usedThisMonth = Object.entries(srs.used).filter(([id, dates]) => itemById.has(id) && dates.some(date => date.startsWith(thisMonth))).map(([id]) => id);
+    const usedExpressionsThisMonth = new Set([
+      ...usedThisMonth.flatMap(id => itemById.get(id).exps.map(exp => exp.id)),
+      ...conversationData.filter(use => use.status === "used" && use.date.startsWith(thisMonth)).map(use => use.expressionId),
+    ]);
     const rows = [
       ["登録した英文（累計）", `${allSentences.length}文`],
       ["今月練習した英文", `${new Set(entries.filter(countsForSchedule).map(entry => entry.id)).size}文`],
       ["自力で言えるようになった（Lv.2以上）", `${reached(2)}文`],
       ["即座に言えるようになった（Lv.3以上）", `${reached(3)}文`],
       ["別の状況でも使えた（Lv.4）", `${reached(4)}文`],
-      ["会話で自発的に使えた表現", `${new Set(usedThisMonth.flatMap(id => itemById.get(id).exps.map(exp => exp.id))).size}種類`],
+      ["応用問題に成功した表現", `${new Set(entries.filter(entry => entry.kind === "app" && isSuccess(entry)).map(entry => entry.exp)).size}種類`],
+      ["会話で自発的に使えた表現", `${usedExpressionsThisMonth.size}種類`],
       ["依然として苦手な表現", `${weakExpressions().length}種類`],
     ];
     return `<table class="month-table"><tbody>${rows.map(([label, value]) => `<tr><td>${label}</td><td>${value}</td></tr>`).join("")}</tbody></table>`;
@@ -1070,6 +1213,12 @@
     }, 100);
   }
   function previewLabel(item, rating) {
+    if (item.kind === "app") {
+      const done = appSuccesses(srs, item.exps[0].id);
+      const success = rating >= 3 && !session.hint && !session.alt;
+      const count = done.size + (success && !done.has(item.id) ? 1 : 0);
+      return success ? `応用成功 ${Math.min(count, 2)}/2${count >= 2 ? " · Lv.4 の条件" : ""}` : "3日後に再挑戦";
+    }
     const card = srs.cards[item.id];
     if (session.current.mode === "relearn" || card?.last === today) {
       return rating === 1 && (card?.relearnCount || 0) + 1 < MAX_RELEARN ? "10分後にもう一度" : "今日の記録のみ";
@@ -1079,36 +1228,42 @@
   }
   function renderCard() {
     const { item, mode } = session.current;
-    const card = srs.cards[item.id];
+    const isApp = item.kind === "app";
+    const card = isApp ? null : srs.cards[item.id];
     const lv = card?.lv ?? 0;
     const done = session.results.length;
     const remaining = session.queue.length - session.pos + session.relearn.length;
     document.getElementById("pCount").textContent = `${done + 1} / ${done + 1 + remaining}`;
     document.getElementById("pBar").style.width = `${done / (done + 1 + remaining) * 100}%`;
-    const tags = [`<span class="p-tag t-${lv}">Lv.${lv} ${LEVELS[lv].name}</span>`];
+    const tags = isApp
+      ? [`<span class="p-tag t-app">応用英作文</span>`, `<span class="p-tag">${item.exercise.type === "situation" ? "状況" : "日本語→英語"}</span>`]
+      : [`<span class="p-tag t-${lv}">Lv.${lv} ${LEVELS[lv].name}</span>`];
     if (mode === "relearn") tags.push(`<span class="p-tag">再学習</span>`);
-    else if (!card) tags.push(`<span class="p-tag">新しい英文</span>`);
+    else if (!isApp && !card) tags.push(`<span class="p-tag">新しい英文</span>`);
     if (session.label) tags.push(`<span class="p-tag">${escapeHtml(session.label)}</span>`);
     const hints = hintsFor(item);
     let html = `<p class="p-meta">${tags.join("")}<span>${escapeHtml(item.topic)}</span></p>
-      <p class="p-ja">${escapeHtml(item.ja)}</p>`;
+      ${isApp && item.exercise.type === "situation" ? `<p class="p-situation">${escapeHtml(item.ja)}</p>` : `<p class="p-ja">${escapeHtml(item.ja)}</p>`}`;
     if (session.hint) html += `<ol class="p-hints">${hints.slice(0, session.hint).map((hint, index) => `<li><span>Hint ${index + 1}</span>${escapeHtml(hint)}</li>`).join("")}</ol>`;
     if (!session.revealed) {
       html += `<p class="p-timer" id="pTimer">⏱ 0.0秒</p>
         <div class="p-actions">
           <button type="button" class="btn" data-p="hint" ${session.hint >= hints.length ? "disabled" : ""}>ヒント ${Math.min(session.hint + 1, hints.length)}/${hints.length}<kbd>H</kbd></button>
-          <button type="button" class="btn primary" data-p="reveal">答えを表示<kbd>Space</kbd></button>
+          <button type="button" class="btn primary" data-p="reveal">${isApp ? "解答例を表示" : "答えを表示"}<kbd>Space</kbd></button>
         </div>
-        <p class="p-hint">英語で声に出して言ってから、答えを確認しましょう。ヒントを使った回答は、レベルアップの判定に使いません。</p>`;
+        <p class="p-hint">${isApp ? "ターゲット表現を使って、自分の言葉で英語にしてみましょう。" : "英語で声に出して言ってから、答えを確認しましょう。"}ヒントを使った回答は、レベルアップの判定に使いません。</p>`;
     } else {
-      html += `<div class="p-answer"><p class="p-en" lang="en">${markTargets(item.text, item.exps)}</p>
-          <div class="p-answer-tools"><button type="button" class="speak" data-p="speak" aria-label="英文を読み上げる">${speakerIcon}</button><button type="button" class="fav ${isFav(item.id) ? "on" : ""}" data-p="fav" aria-pressed="${isFav(item.id)}" aria-label="お気に入り">${isFav(item.id) ? "★" : "☆"}</button></div></div>`;
+      const fav = isApp ? "" : `<button type="button" class="fav ${isFav(item.id) ? "on" : ""}" data-p="fav" aria-pressed="${isFav(item.id)}" aria-label="お気に入り">${isFav(item.id) ? "★" : "☆"}</button>`;
+      html += `${isApp ? `<span class="p-label p-answer-label">Sample answer（一例）</span>` : ""}<div class="p-answer"><p class="p-en" lang="en">${markTargets(item.text, item.exps)}</p>
+          <div class="p-answer-tools"><button type="button" class="speak" data-p="speak" aria-label="英文を読み上げる">${speakerIcon}</button>${fav}</div></div>`;
       if (item.exps.length) html += `<div class="p-targets"><span class="p-label">Target expression</span>${item.exps.map(exp => `<p><b>${escapeHtml(exp.expression)}</b><span>${escapeHtml(exp.meaning)}</span></p>`).join("")}</div>`;
-      html += `<p class="p-origin"><span class="p-label">Original conversation</span>${formatDate(item.date)} — ${escapeHtml(item.topic)}</p>
-        <p class="p-timer">表示まで ${session.sec.toFixed(1)}秒${session.hint ? ` · ヒント ${session.hint}つ使用` : ""}</p>
+      html += isApp
+        ? (item.source ? `<p class="p-origin"><span class="p-label">Original sentence</span><span lang="en">${markTargets(item.source.text, item.source.exps.filter(exp => exp.id === item.exps[0].id))}</span><small>${formatDate(item.source.date)} — ${escapeHtml(item.source.topic)}</small></p>` : "")
+        : `<p class="p-origin"><span class="p-label">Original conversation</span>${formatDate(item.date)} — ${escapeHtml(item.topic)}</p>`;
+      html += `<p class="p-timer">表示まで ${session.sec.toFixed(1)}秒${session.hint ? ` · ヒント ${session.hint}つ使用` : ""}</p>
         <label class="p-alt"><input type="checkbox" id="pAlt" ${session.alt ? "checked" : ""}> 別の自然な表現で言えた（ターゲット表現は使わなかった）</label>
         <div class="p-grades">${[1, 2, 3, 4].map(rating => `<button type="button" class="grade g${rating}" data-grade="${rating}"><span class="g-name">${RATINGS[rating].name}</span><span class="g-label">${RATINGS[rating].ja}</span><span class="g-next">${previewLabel(item, rating)}</span><kbd>${rating}</kbd></button>`).join("")}</div>
-        <p class="p-hint">Again: 言えなかった・意味や文法の大きな誤り ／ Hard: ヒントを使った・かなり考えた ／ Good: ヒントなしで言えたが多少考えた ／ Easy: 3秒以内に話し始めて自然に言えた。完全一致でなくても、自然に言えていればOKです。</p>`;
+        <p class="p-hint">${isApp ? "解答例は一例です。ターゲット表現を使って自然に言えていれば Good・Easy。異なる2つの応用問題に成功すると、その表現の英文が Lv.3 から Lv.4 に上がります。" : "Again: 言えなかった・意味や文法の大きな誤り ／ Hard: ヒントを使った・かなり考えた ／ Good: ヒントなしで言えたが多少考えた ／ Easy: 3秒以内に話し始めて自然に言えた。完全一致でなくても、自然に言えていればOKです。"}</p>`;
     }
     pBody.innerHTML = html;
     practiceCard.focus({ preventScroll: true });
@@ -1126,6 +1281,17 @@
   }
   function answer(rating) {
     const { item, mode } = session.current;
+    if (item.kind === "app") {
+      const entry = {
+        kind: "app", ex: item.id, exp: item.exps[0].id, at: new Date().toISOString(), d: today, mode: "app", r: rating,
+        hint: session.hint, alt: session.alt, sec: round1(session.sec), total: round1((performance.now() - session.started) / 1000),
+      };
+      srs.log.push(entry);
+      if (isSuccess(entry)) entry.promoted = promoteToActive(srs, sentencesByExpression.get(entry.exp) || [], "application");
+      saveStore();
+      session.results.push(entry);
+      return nextCard();
+    }
     const entry = applyAnswer(srs, item.id, rating, {
       date: today, mode: mode === "relearn" ? "relearn" : mode === "extra" ? "extra" : undefined,
       hint: session.hint, alt: session.alt, sec: round1(session.sec), total: round1((performance.now() - session.started) / 1000),
@@ -1144,13 +1310,14 @@
     const main = session.results.filter(countsForSchedule);
     document.getElementById("pCount").textContent = `${main.length}文`;
     const count = rating => main.filter(entry => entry.r === rating).length;
-    const ups = main.filter(entry => entry.to > entry.from).length;
+    const apps = main.filter(entry => entry.kind === "app");
+    const ups = main.filter(entry => entry.to > entry.from).length + apps.reduce((sum, entry) => sum + (entry.promoted || 0), 0);
     const seconds = session.results.reduce((sum, entry) => sum + (entry.total || 0), 0);
     const minutes = seconds < 60 ? "1分未満" : `約${Math.round(seconds / 60)}分`;
     const relearned = session.results.filter(entry => entry.mode === "relearn").length;
     const more = reviewPlan().freshAll.length;
     pBody.innerHTML = `<div class="p-done"><h2>おつかれさま！</h2>
-      <p>${main.length}文を練習しました${relearned ? `（再学習 ${relearned}回）` : ""} · ${minutes}${ups ? ` · レベルアップ ${ups}文` : ""}</p>
+      <p>${main.length}問を練習しました${relearned ? `（再学習 ${relearned}回）` : ""}${apps.length ? ` · 応用 ${apps.filter(isSuccess).length}/${apps.length}問成功` : ""} · ${minutes}${ups ? ` · レベルアップ ${ups}文` : ""}</p>
       <div class="p-done-stats">${[1, 2, 3, 4].map(rating => `<div class="r${rating}"><b>${count(rating)}</b><span>${RATINGS[rating].name}</span></div>`).join("")}</div>
       <div class="p-done-actions">
         ${more ? `<button type="button" class="btn" data-p="more">新しい英文をあと5文</button>` : ""}
@@ -1202,7 +1369,8 @@
   document.getElementById("practiceBtn").addEventListener("click", () => {
     const plan = reviewPlan();
     startSession(
-      [...plan.overdue, ...plan.dueToday, ...plan.fresh].map(item => ({ item, mode: srs.cards[item.id] ? "review" : "new" })),
+      [...plan.overdue, ...plan.dueToday, ...plan.fresh].map(item => ({ item, mode: srs.cards[item.id] ? "review" : "new" }))
+        .concat(appPlan().items.map(item => ({ item, mode: "app" }))),
       { relearn: plan.relearn.map(item => ({ item, at: srs.cards[item.id].relearnAt })) },
     );
   });
@@ -1243,6 +1411,7 @@
     const answers = entries.filter(countsForSchedule);
     const usedDates = srs.used[item.id] || [];
     const usedToday = usedDates.includes(today);
+    const feedbackUses = item.exps.flatMap(exp => (usesByExpression.get(exp.id) || []).map(use => ({ ...use, exp })));
     const related = [...new Set(item.exps.flatMap(exp => sentencesByExpression.get(exp.id) || []))].filter(id => id !== item.id).slice(0, 8).map(id => itemById.get(id));
     const next = !card ? "—" : isDueCard(card) ? "今日" : dayLabel(card.due);
     dBody.innerHTML = `
@@ -1251,16 +1420,20 @@
         <button type="button" class="fav ${isFav(item.id) ? "on" : ""}" data-d="fav" aria-pressed="${isFav(item.id)}" aria-label="お気に入り">${isFav(item.id) ? "★" : "☆"}</button></div>
       <p class="d-en" lang="en">${markTargets(item.text, item.exps)}</p>
       ${item.ja ? `<p class="d-ja">${escapeHtml(item.ja)}</p>` : ""}
-      <div class="d-section"><span class="p-label">Target expression</span>${item.exps.length ? item.exps.map(exp => `<p class="d-exp"><b>${escapeHtml(exp.expression)}</b><span>${escapeHtml(exp.meaning)}</span><small>${(sentencesByExpression.get(exp.id) || []).length}文</small></p>`).join("") : `<p class="d-exp">未登録</p>`}</div>
+      <div class="d-section"><span class="p-label">Target expression</span>${item.exps.length ? item.exps.map(exp => {
+        const exercises = exercisesByExpression.get(exp.id) || [];
+        return `<p class="d-exp"><b>${escapeHtml(exp.expression)}</b><span>${escapeHtml(exp.meaning)}</span><small>${(sentencesByExpression.get(exp.id) || []).length}文${exercises.length ? ` · 応用 ${appSuccesses(srs, exp.id).size}/${exercises.length}問成功` : ""}</small>${exercises.length ? `<button type="button" class="btn small d-app" data-d="app" data-exp="${exp.id}">応用練習</button>` : ""}</p>`;
+      }).join("") : `<p class="d-exp">未登録</p>`}</div>
       <div class="d-section"><span class="p-label">Original conversation</span><p class="d-origin">${formatDate(item.date)} — ${escapeHtml(item.topic)} · ${item.number}.</p></div>
       <div class="d-stats">
         <div><b>${answers.length}</b><span>復習回数</span></div>
         <div><b>${pct(answers.filter(isSuccess).length, answers.length)}</b><span>自力回答率</span></div>
         <div><b>${next}</b><span>次の復習</span></div>
-        <div><b>${usedDates.length}</b><span>会話で使用</span></div>
+        <div><b>${usedDates.length + feedbackUses.filter(use => use.status === "used").length}</b><span>会話で使用</span></div>
       </div>
       <button type="button" class="btn small d-used ${usedToday ? "on" : ""}" data-used="${item.id}">${usedToday ? "✓ 今日の会話で使えた（取り消す）" : "実際の英会話で使えた"}</button>
-      <p class="pp-note">実際の英会話で自発的に使えたら記録します。Lv.3（自動化）の英文は Lv.4 に上がり、まだの英文は Lv.3 になった時点で Lv.4 になります。</p>
+      <p class="pp-note">実際の英会話で自発的に使えたら記録します（Full Feedback を渡すと自動で照合されます）。Lv.3（自動化）の英文は Lv.4 に上がり、まだの英文は Lv.3 になった時点で Lv.4 になります。</p>
+      ${feedbackUses.length ? `<div class="d-section"><span class="p-label">会話での使用（Full Feedback）</span><ul class="d-uses">${feedbackUses.map(use => `<li><span class="use-tag ${use.status}">${use.status === "used" ? "使えた" : "挑戦"}</span><span><b>${dayLabel(use.date)}</b> ${escapeHtml(use.exp.expression)}<span class="d-quote" lang="en">“${escapeHtml(use.quote)}”</span>${use.note ? `<small>${escapeHtml(use.note)}</small>` : ""}</span></li>`).join("")}</ul></div>` : ""}
       <div class="d-section"><span class="p-label">学習履歴</span>${entries.length ? `<table class="d-table"><thead><tr><th>日付</th><th>評価</th><th>回答時間</th><th>ヒント</th><th></th></tr></thead><tbody>${[...entries].reverse().slice(0, 30).map(entry => `<tr><td>${dayLabel(entry.d)}</td><td><span class="r-tag r${entry.r}">${RATINGS[entry.r].name}</span></td><td>${entry.sec != null ? `${entry.sec}秒` : "—"}</td><td>${entry.hint ? `${entry.hint}つ` : "なし"}</td><td>${[entry.alt ? "別の表現" : "", entry.mode === "relearn" ? "再学習" : entry.mode === "repeat" ? "同日再回答" : ""].filter(Boolean).join(" · ")}</td></tr>`).join("")}</tbody></table>` : `<p class="d-exp">まだ練習していません。</p>`}</div>
       ${related.length ? `<div class="d-section"><span class="p-label">関連英文（同じ表現）</span><ul class="d-related">${related.map(other => `<li><span class="lv lv-${levelOf(other.id)}">${levelOf(other.id)}</span><button type="button" class="link" data-d="open" data-id="${other.id}" lang="en">${markTargets(other.text, other.exps.filter(exp => item.exps.some(own => own.id === exp.id)))}</button></li>`).join("")}</ul></div>` : ""}`;
   }
@@ -1272,6 +1445,12 @@
       saveStore();
     } else if (target.dataset.d === "speak") return speak(itemById.get(detailId).text);
     else if (target.dataset.d === "fav") toggleFav(detailId);
+    else if (target.dataset.d === "app") {
+      const exercises = exercisesByExpression.get(target.dataset.exp) || [];
+      const label = `応用: ${expressionData.expressions[target.dataset.exp].expression}`;
+      closeDetail();
+      return startSession(exercises.map(exercise => ({ item: exerciseItem(exercise), mode: "app" })), { label });
+    }
     else if (target.dataset.d === "open") detailId = target.dataset.id;
     renderDetail();
   });
@@ -1279,7 +1458,7 @@
   detailEl.addEventListener("click", event => { if (event.target === detailEl) closeDetail(); });
 
   // ---------- settings, backup, export & import ----------
-  const settingInputs = { newPerDay: "newPerDay", newOrder: "newOrder", backlogPause: "backlogPause", dailyMinutes: "dailyMinutes" };
+  const settingInputs = { newPerDay: "newPerDay", newOrder: "newOrder", backlogPause: "backlogPause", dailyMinutes: "dailyMinutes", appPerDay: "appPerDay" };
   for (const [key, elementId] of Object.entries(settingInputs)) {
     const input = document.getElementById(elementId);
     const value = String(srs.settings[key]);
@@ -1316,11 +1495,13 @@
       const local = srs.cards[id];
       if (!local || (card.last || "") > (local.last || "")) { srs.cards[id] = card; updated++; }
     }
-    const key = entry => `${entry.id}|${entry.at}|${entry.mode}`;
+    const key = entry => `${entry.id || entry.ex}|${entry.at}|${entry.mode}`;
     const seen = new Set(srs.log.map(key));
     for (const entry of incoming.log || []) {
-      if (entry && itemById.has(entry.id) && DATE_PATTERN.test(entry.d || "") && !seen.has(key(entry))) { srs.log.push(entry); seen.add(key(entry)); }
+      const known = entry && (itemById.has(entry.id) || (entry.kind === "app" && exerciseById.has(entry.ex)));
+      if (known && DATE_PATTERN.test(entry.d || "") && !seen.has(key(entry))) { srs.log.push(entry); seen.add(key(entry)); }
     }
+    srs.appliedUses = [...new Set([...srs.appliedUses, ...(incoming.appliedUses || [])])];
     srs.log.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
     srs.favorites = [...new Set([...srs.favorites, ...(incoming.favorites || []).filter(id => itemById.has(id))])];
     for (const [id, dates] of Object.entries(incoming.used || {})) {
@@ -1438,8 +1619,9 @@
           const stat = stats.get(id);
           const title = `Lv.${lv} ${LEVELS[lv].name}（${LEVELS[lv].ja}）${card ? ` · ${due ? "今日の復習対象" : `次の復習 ${dayLabel(card.due)}`}` : ""}`;
           const badge = `<button type="button" class="lv lv-${lv} ${due ? "due" : ""}" data-level="${lv}" data-detail="${id}" title="${title} · クリックで詳細" aria-label="${title}。詳細を表示">${lv}</button>`;
-          const meta = card || srs.used[id]
-            ? `<span class="row-meta">${[stat ? `復習${stat.n}回 · 自力${pct(stat.success, stat.n)}` : "", card ? `次 ${due ? "今日" : dayLabel(card.due)}` : "", srs.used[id] ? "会話で使用" : ""].filter(Boolean).join(" · ")}</span>` : "";
+          const used = isUsedInConversation(id);
+          const meta = card || used
+            ? `<span class="row-meta">${[stat ? `復習${stat.n}回 · 自力${pct(stat.success, stat.n)}` : "", card ? `次 ${due ? "今日" : dayLabel(card.due)}` : "", used ? "会話で使用" : ""].filter(Boolean).join(" · ")}</span>` : "";
           const revealButton = ja ? `<button type="button" class="pill reveal" data-reveal="${id}" aria-expanded="${shown}">${shown ? "英文を隠す" : "英文を表示"}</button>` : "";
           return `<li class="sentence-row ${ja ? "has-ja" : ""} ${shown ? "revealed" : ""}" data-id="${id}">
             ${badge}

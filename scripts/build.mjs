@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds English_Speaking_Sentence_Bank.html from data/sentence-bank.json
 // (original sentences), data/expressions.json (target expressions) and
-// data/exercises.json (generated application exercises, kept apart from the originals).
+// data/exercises.json (generated application exercises, kept apart from the originals) and
+// data/conversation-uses.json (expressions used in real conversations, found in Full Feedback).
 //
 //   node scripts/build.mjs                  validate, build, verify, report counts
 //   node scripts/build.mjs --check          validate and compare only (no write)
@@ -18,6 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = join(root, "data", "sentence-bank.json");
 const EXPRESSIONS_PATH = join(root, "data", "expressions.json");
 const EXERCISES_PATH = join(root, "data", "exercises.json");
+const CONVERSATION_PATH = join(root, "data", "conversation-uses.json");
 const TEMPLATE_PATH = join(root, "template", "sentence-bank.template.html");
 const OUTPUT_PATH = join(root, "English_Speaking_Sentence_Bank.html");
 
@@ -118,6 +120,7 @@ const readOptionalJSON = (path, fallback) => {
 };
 const expressionData = readOptionalJSON(EXPRESSIONS_PATH, { expressions: {}, sentences: {} });
 const exercises = readOptionalJSON(EXERCISES_PATH, []);
+const conversationUses = readOptionalJSON(CONVERSATION_PATH, []);
 const isText = value => typeof value === "string" && value.trim() === value && value.length > 0;
 
 if (!expressionData || typeof expressionData !== "object" || Array.isArray(expressionData)) fail("expressions.json: ルートはオブジェクトである必要があります");
@@ -154,7 +157,7 @@ else {
 if (!Array.isArray(exercises)) fail("exercises.json: ルートは配列である必要があります");
 else {
   const ids = new Set();
-  const EXERCISE_KEYS = ["id", "expressionId", "sourceSentenceId", "type", "genre", "prompt", "answer", "createdBy", "createdAt"];
+  const EXERCISE_KEYS = ["id", "expressionId", "sourceSentenceId", "type", "genre", "prompt", "answer", "span", "createdBy", "createdAt"];
   exercises.forEach((exercise, index) => {
     const where = `exercises.json[${index}]`;
     if (!exercise || typeof exercise !== "object") return fail(`${where}: オブジェクトではありません`);
@@ -167,8 +170,30 @@ else {
     if (!["translation", "situation"].includes(exercise.type)) fail(`${where}: type は translation か situation です`);
     if (!isText(exercise.prompt)) fail(`${where}: prompt が空です`);
     if (!isText(exercise.answer) || JAPANESE_RE.test(exercise.answer)) fail(`${where}: answer は英文のみです`);
+    else if (!isText(exercise.span) || !exercise.answer.includes(exercise.span)) fail(`${where}: span が answer に含まれていません: ${JSON.stringify(exercise.span)}`);
     if (!["claude-code", "codex"].includes(exercise.createdBy)) fail(`${where}: createdBy は claude-code か codex です`);
     if (!DATE_RE.test(exercise.createdAt || "")) fail(`${where}: createdAt が不正です`);
+  });
+}
+
+if (!Array.isArray(conversationUses)) fail("conversation-uses.json: ルートは配列である必要があります");
+else {
+  const seen = new Set();
+  const USE_KEYS = ["date", "expressionId", "status", "quote", "note", "source"];
+  conversationUses.forEach((use, index) => {
+    const where = `conversation-uses.json[${index}]`;
+    if (!use || typeof use !== "object") return fail(`${where}: オブジェクトではありません`);
+    const extra = Object.keys(use).filter(key => !USE_KEYS.includes(key));
+    if (extra.length) fail(`${where}: 不明なキー ${extra.join(", ")}`);
+    if (!DATE_RE.test(use.date || "")) fail(`${where}: date が不正です`);
+    if (!expressionData.expressions?.[use.expressionId]) fail(`${where}: 未定義の表現 ${use.expressionId}`);
+    if (!["used", "attempted"].includes(use.status)) fail(`${where}: status は used か attempted です`);
+    if (!isText(use.quote)) fail(`${where}: quote（実際の発言）が空です`);
+    if (use.note !== undefined && !isText(use.note)) fail(`${where}: note が空です`);
+    if (!isText(use.source) || !existsSync(join(root, use.source))) fail(`${where}: source のファイルがありません (${use.source})`);
+    const key = `${use.date}|${use.expressionId}`;
+    if (seen.has(key)) fail(`${where}: 同じ日付・表現の記録が重複しています`);
+    seen.add(key);
   });
 }
 
@@ -188,11 +213,13 @@ function extractBank(html) {
   return JSON.parse(JSON.stringify(vm.runInNewContext(`(${literal})`)));
 }
 
-function extractExpressions(html) {
-  const start = html.indexOf("const expressionData = ");
-  const end = html.indexOf("\n  const allSentences", start);
-  if (start < 0 || end < 0) throw new Error("expressionData が見つかりません");
-  const literal = html.slice(start + "const expressionData = ".length, end).trim().replace(/;$/, "");
+// expressionData / exerciseData / conversationData are embedded as one-line JSON literals.
+function extractLine(html, name) {
+  const marker = `const ${name} = `;
+  const start = html.indexOf(marker);
+  if (start < 0) throw new Error(`${name} が見つかりません`);
+  const end = html.indexOf("\n", start);
+  const literal = html.slice(start + marker.length, end).trim().replace(/;$/, "");
   return JSON.parse(JSON.stringify(vm.runInNewContext(`(${literal})`)));
 }
 
@@ -266,8 +293,10 @@ const dataLiteral = JSON.stringify(bank, null, 2)
 
 const scriptSafe = value => value.replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, char => "\\u" + char.charCodeAt(0).toString(16));
 const expressionLiteral = scriptSafe(JSON.stringify(expressionData));
+const exerciseLiteral = scriptSafe(JSON.stringify(exercises));
+const conversationLiteral = scriptSafe(JSON.stringify(conversationUses));
 
-for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__", "__EXPRESSION_DATA__"]) {
+for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__", "__EXPRESSION_DATA__", "__EXERCISE_DATA__", "__CONVERSATION_DATA__"]) {
   if (template.split(placeholder).length !== 2) {
     console.error(`✗ テンプレートにプレースホルダー ${placeholder} がちょうど1つ必要です`);
     process.exit(1);
@@ -276,14 +305,18 @@ for (const placeholder of ["__SENTENCE_BANK_DATA__", "__UPDATED_LABEL__", "__EXP
 const html = template
   .replace("__SENTENCE_BANK_DATA__", () => dataLiteral)
   .replace("__UPDATED_LABEL__", () => updatedLabel)
-  .replace("__EXPRESSION_DATA__", () => expressionLiteral);
+  .replace("__EXPRESSION_DATA__", () => expressionLiteral)
+  .replace("__EXERCISE_DATA__", () => exerciseLiteral)
+  .replace("__CONVERSATION_DATA__", () => conversationLiteral);
 
 // ---------- verify generated HTML ----------
 const generated = extractBank(html);
 assert.deepEqual(generated, bank, "生成HTMLのデータが JSON と一致しません");
 const generatedCounts = countsOf(generated);
 assert.deepEqual(generatedCounts, after, "生成HTMLの件数が JSON と一致しません");
-assert.deepEqual(extractExpressions(html), JSON.parse(JSON.stringify(expressionData)), "生成HTMLの表現データが expressions.json と一致しません");
+assert.deepEqual(extractLine(html, "expressionData"), JSON.parse(JSON.stringify(expressionData)), "生成HTMLの表現データが expressions.json と一致しません");
+assert.deepEqual(extractLine(html, "exerciseData"), JSON.parse(JSON.stringify(exercises)), "生成HTMLの応用問題が exercises.json と一致しません");
+assert.deepEqual(extractLine(html, "conversationData"), JSON.parse(JSON.stringify(conversationUses)), "生成HTMLの会話での使用記録が conversation-uses.json と一致しません");
 if (/__[A-Z_]+__/.test(html)) throw new Error("未置換のプレースホルダーが残っています");
 
 const requiredFeatures = {
@@ -310,6 +343,9 @@ const requiredFeatures = {
   "苦手表現": "weakExpressions",
   "分析": 'id="analytics"',
   "ターゲット表現": "expressionData",
+  "応用英作文": "exerciseData",
+  "応用成功による Lv.4": "appSuccesses",
+  "会話での使用の照合": "conversationData",
   "記録の書き出し・読み込み": 'id="exportBtn"',
   "LocalStorage保存": "localStorage.setItem",
   "絞り込み（レベル・お気に入りなど）": 'id="levelFilter"',
@@ -346,4 +382,6 @@ console.log(`  JSON と HTML の文数一致: ${generatedCounts.sentences} = ${a
 const taggedSentences = Object.keys(expressionData.sentences || {}).length;
 console.log(`  ターゲット表現: ${Object.keys(expressionData.expressions || {}).length}種類（${taggedSentences}/${after.sentences}文に付与）`);
 if (taggedSentences < after.sentences) console.log(`  ⚠ ターゲット表現が未登録の英文: ${after.sentences - taggedSentences}文`);
-console.log(`  応用問題: ${exercises.length}問`);
+const exercisedExpressions = new Set(exercises.map(exercise => exercise.expressionId)).size;
+console.log(`  応用問題: ${exercises.length}問（${exercisedExpressions}/${Object.keys(expressionData.expressions || {}).length}表現）`);
+console.log(`  会話での使用記録: ${conversationUses.length}件（使えた ${conversationUses.filter(use => use.status === "used").length}件）`);

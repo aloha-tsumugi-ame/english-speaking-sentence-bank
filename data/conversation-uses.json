@@ -1,0 +1,74 @@
+[
+  {
+    "date": "2026-12-15",
+    "expressionId": "drive-a-up-the-wall",
+    "status": "used",
+    "quote": "That drives me up the wall.",
+    "note": "annoys me と言った後、自分から言い換えて使えた",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "the-best-i-can-do-is-do",
+    "status": "used",
+    "quote": "The best I can do is just, 戻す.",
+    "note": "構文は自発的に使えた。後半の動詞（push it back into place）は出てこなかった",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "its-not-that-x-its-just-that-x",
+    "status": "used",
+    "quote": "It's not that the country companies is bad.",
+    "note": "It's not that ... を自発的に使えた。後半の It's just that ... は未使用、主語と動詞の一致に誤り",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "peace-of-mind",
+    "status": "used",
+    "quote": "Peace of mind.",
+    "note": "相手の a sense of security の説明から、自分で思い出せた",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "are-you-sure-x",
+    "status": "used",
+    "quote": "Are you sure?",
+    "note": "相手の提案をそのまま受け入れず確認できた",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "give-a-the-benefit-of-the-doubt",
+    "status": "attempted",
+    "quote": "It gave you the benefit of the doubt.",
+    "note": "自分から思い出したが、主語と文脈に注意（I'll give you the benefit of the doubt.）",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "so-x-that-x",
+    "status": "attempted",
+    "quote": "two-seater sofa is so light that if you lean on two people on the sofa ...",
+    "note": "使おうとしたが、一文に情報を詰め込みすぎて途中で崩れた",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "too-x-to-do",
+    "status": "attempted",
+    "quote": "Too light to support two people.",
+    "note": "後半はヒントを受けて完成（stay in place の方が正確）",
+    "source": "feedback/2026-12-15.md"
+  },
+  {
+    "date": "2026-12-15",
+    "expressionId": "work-out",
+    "status": "attempted",
+    "quote": "But it doesn't work out.",
+    "note": "商品の効果について話すなら work（didn't work）が自然",
+    "source": "feedback/2026-12-15.md"
+  }
+]

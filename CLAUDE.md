@@ -32,7 +32,8 @@ english-speaking-sentence-bank/
 ├── data/
 │   ├── sentence-bank.json                 原文（Sentence Bank の正本）
 │   ├── expressions.json                   ターゲット表現と、英文との対応
-│   └── exercises.json                     応用問題（Claude Code / Codex が生成）
+│   ├── exercises.json                     応用問題（Claude Code / Codex が生成）
+│   └── conversation-uses.json             会話での使用の照合結果（Full Feedback から Claude Code / Codex が記録）
 ├── feedback/
 │   └── YYYY-MM-DD.md                      ChatGPT の Full Feedback（貼られたものをそのまま保存）
 ├── template/
@@ -42,6 +43,7 @@ english-speaking-sentence-bank/
 ```
 
 - テンプレートの `__SENTENCE_BANK_DATA__` に原文が、`__EXPRESSION_DATA__` に表現データが、
+  `__EXERCISE_DATA__` に応用問題が、`__CONVERSATION_DATA__` に会話での使用記録が、
   `__UPDATED_LABEL__` に最新日付の年月（例: `October 2026`）が埋め込まれる。
 - デザインや機能を変更する場合のみテンプレートを編集する（英文の追加では触らない）。
 - リポジトリは公開されている。Full Feedback を公開することはユーザーが了承済み（2026-12-15）。
@@ -121,6 +123,7 @@ english-speaking-sentence-bank/
     "genre": "仕事",
     "prompt": "同じミスが再発するのを防ぐ必要がある。",
     "answer": "We need to keep the same mistake from happening again.",
+    "span": "keep the same mistake from happening",
     "createdBy": "claude-code",
     "createdAt": "2026-12-15"
   }
@@ -131,8 +134,40 @@ english-speaking-sentence-bank/
 - `type`: `translation`（日本語の文 → 英語）または `situation`（状況説明 → 英語で伝える。`prompt` に状況を書き、
   `answer` は解答例）。`answer` は対象の表現を自然に使った英文。
 - 主語・目的語・場面を元の英文から変える。ジャンルは日常・仕事・旅行・映画・ITなど、ユーザーの生活に合うものにする。
+- `span` は `answer` の中でターゲット表現が使われている部分（完全一致の部分文字列）。アプリで強調表示する。
 - `createdBy` は `claude-code` か `codex`。`id` は `表現ID-連番`。
-- アプリで出題する機能（Application モード）は未実装。実装するまで、英文の追加時に応用問題は生成しない。
+- 1表現につき3問（`translation` 2問・`situation` 1問、ジャンルは変える）。新しい表現を登録したら、その表現の3問を同時に生成する。
+  既存の765表現の問題は 2026-12-16 に Claude Code が生成した。
+- アプリでの出題: 表現の英文が1つでも Lv.2 以上になると解禁され、「今日の復習」の最後に1日5問（設定で変更可）出題する。
+  同じ表現は1日1問。外したら3日後、成功したら30日後にまた出る。英文の詳細の「応用練習」からはいつでも練習できる。
+- 成功（ヒントなし・別表現でない Good/Easy）した応用問題が、同じ表現で異なる2問になると、その表現を含む英文が Lv.3 → Lv.4 になる。
+
+### 会話での使用（data/conversation-uses.json）
+
+```json
+[
+  {
+    "date": "2026-12-15",
+    "expressionId": "drive-a-up-the-wall",
+    "status": "used",
+    "quote": "That drives me up the wall.",
+    "note": "annoys me と言った後、自分から言い換えて使えた",
+    "source": "feedback/2026-12-15.md"
+  }
+]
+```
+
+- Full Feedback を保存したら、Claude Code / Codex が内容を読み、**登録済みの表現**（`expressions.json`）を
+  その会話で実際に使ったかを照合して記録する（会話での使用の照合）。
+- `status`: `used`（自分から自然に、正しく使えた）/ `attempted`（使おうとしたが、誤用・途中で崩れた・ヒントを受けて完成した）。
+  判断は Full Feedback の評価（◎・○は `used`、△や「ヒントあり」は `attempted`）と実際の発言をもとにする。
+  相手の発言をなぞっただけのものや、似ているが別の表現（例: at the stage where と at the point where）は記録しない。
+- `quote` は Full Feedback にある実際の発言をそのまま（日本語が混ざっていてもそのまま）。`note` は短い日本語の補足。
+- 同じ日付・同じ表現は1件にする。`source` は保存した Full Feedback のパス。
+- アプリでの扱い: `used` の表現を含む英文は「会話で使えた」扱いになり、Lv.3 なら Lv.4 に上がる
+  （Lv.3 未満なら Lv.3 になった時点で Lv.4）。`attempted` は英文の詳細と分析に表示するだけ。
+- 報告では、表現が最初に登録された日付（初出）が会話の日付より前なら
+  「この表現は M/D の会話で言えなかったものですが、今回自発的に使えました」と伝える。
 
 ### Full Feedback（feedback/）
 
@@ -169,11 +204,11 @@ english-speaking-sentence-bank/
 
 詳しい手順は `.claude/skills/add-sentences/SKILL.md`。要点は次のとおり。
 
-1. Full Feedback が貼られていれば `feedback/` に保存する。
+1. Full Feedback が貼られていれば `feedback/` に保存し、会話での使用を照合して `data/conversation-uses.json` に記録する。
 2. Sentence List から、日付・トピック名・番号・英文・日本語訳・ターゲット表現と意味を読み取る。
    日付や所属トピックが不明な場合は推測せずユーザーに確認する。
 3. `data/sentence-bank.json` に原文を追加する（統合・重複スキップのルールは上記）。
-4. `data/expressions.json` に表現と、英文との対応を追加する。
+4. `data/expressions.json` に表現と、英文との対応を追加し、新しい表現の応用問題（1表現3問）を `data/exercises.json` に追加する。
 5. `node scripts/build.mjs` で生成・検証し、件数を報告する。
 6. 確認を取らずに `data/` `feedback/` と HTML をコミットして `main` へ push する。コミットメッセージは
    `Add YYYY-MM-DD: トピック名, ... (N sentences)` の形式にする。
@@ -191,10 +226,12 @@ node scripts/build.mjs --check   # 検証と件数比較のみ（HTMLは書き�
   同一日・同一トピック内の完全重複・番号重複がないこと
 - 既存HTMLに収録済みのエントリが削除・変更・並び替えされていないこと（訳の追加は可）
 - 表現データ: 表現IDの形式、参照先の表現と英文が存在すること、該当箇所が英文の部分文字列であること
-- 応用問題: 形式、参照先の表現・英文が存在すること、`answer` が英文のみであること
+- 応用問題: 形式、参照先の表現・英文が存在すること、`answer` が英文のみで `span` を含むこと
+- 会話での使用: 形式、参照先の表現と Full Feedback のファイルが存在すること、同じ日付・表現の重複がないこと
 - 生成HTMLに埋め込まれた原文と表現データが JSON と完全一致し、文数が一致すること
 - 主要機能（ダッシュボード、瞬間英作文、4段階評価、ヒント、別の表現で言えた、復習間隔、昇格条件、当日の再学習、
   学習履歴、旧記録のバックアップと移行、英文の詳細、会話で使えた、お気に入り、苦手表現、分析、ターゲット表現、
+  応用英作文、応用成功による Lv.4、会話での使用の照合、
   記録の書き出し・読み込み、絞り込み、検索、読み上げ、印刷、日本語訳・英文の表示切替、学習カレンダー、連続記録）が
   生成HTMLに残っていること、外部リソースを参照していないこと
 
@@ -215,19 +252,26 @@ node scripts/build.mjs --check   # 検証と件数比較のみ（HTMLは書き�
 - 評価は4段階: Again（言えなかった）/ Hard（考えれば言えた・ヒントを使った）/ Good（自力で言えた）/ Easy（即座に言えた）。
   ヒントを使った回答と「別の自然な表現で言えた」回答は記録するが、Hard と同じ間隔にし、昇格には使わない。
 - 昇格・降格: Lv.0・1 → Lv.2 はヒントなしで Good 以上。Lv.2 → Lv.3 は異なる3日で連続して Good 以上（うち2回 Easy）。
-  Lv.3 → Lv.4 は「実際の英会話で使えた」の記録（英文の詳細から付ける。Lv.3 未満で記録した場合は Lv.3 になった時点で Lv.4）。
+  Lv.3 → Lv.4 は、実際の英会話で使えた記録（英文の詳細のボタン、または Full Feedback の照合）か、
+  同じ表現の異なる2つの応用問題に成功したとき（Lv.3 未満の場合は Lv.3 になった時点で Lv.4）。
   Again で1つ下がる（Lv.0 → Lv.1、Lv.1 は Lv.1 のまま）。
 - 復習間隔（`srsIntervals`、日数。行が現在のレベル、列が Again/Hard/Good/Easy）:
   Lv.0 `0/1/2/4`、Lv.1 `0/1/3/5`、Lv.2 `0/2/5/10`、Lv.3 `1/3/14/30`、Lv.4 `1/7/30/60`。
   `0` はその日のうちに10分後にもう一度（1日3回まで）、翌日にも復習。Lv.3・4 の Good/Easy は前回の間隔の1.5倍/2倍まで延ばす（最大180日）。
 - 同じ日に同じ文をもう一度答えても予定は変わらない（同じ日の繰り返しで昇格しない）。
-- 出題順: 当日の再学習 → 期限を過ぎた英文 → 今日が期限の英文（苦手表現を含む文を先に）→ 新しい英文。
+- 出題順: 当日の再学習 → 期限を過ぎた英文 → 今日が期限の英文（苦手表現を含む文を先に）→ 新しい英文 → 応用英作文。
   新しい英文は1日5文（設定で変更可）。期限の英文が50文以上溜まったら新しい英文を止める（設定で変更可）。
 - 学習履歴は回答ごとに上書きせず保存する（日時・評価・ヒント・別表現・回答時間・レベルの変化）。
 - 練習できるのは日本語訳がある文だけ。
 - 移行: v1（3段階評価）の記録は `english-sentence-bank-srs-v1-backup` にそのまま残し、回答履歴を新しいルールで再計算して引き継いだ
   （言えなかった→Again、時間をかければ言えた→Good、すぐ言えた→Easy、会話でも使えた→会話で使えた）。
   設定画面から移行前の記録を書き出せる。
+
+## 今後の候補（未実装）
+
+- マイク入力で、日本語を表示してから話し始めるまでの時間を測る（今は「答えを表示」までの時間）
+- 音声入力（文字起こし）と、AIによる回答の評価（学習中にAIを使わない方針のため見送り中）
+- 端末間の自動同期（今は記録の書き出し・読み込みで移す）
 
 ## 更新後の確認方法
 
